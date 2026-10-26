@@ -62,6 +62,7 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - **Máy 2** (ổ C+D, không có ổ H; kiểm tra 2026-10-26):
   `<CLOUD>` = `C:\Users\admin\OneDrive - Alchemist Studio\Chun_______________\Personal Branding\3Dwebsite_cloud`.
   Code ở `D:\3Dwebsite\Chun-Lampbo-Studio`. Blender **5.1.1** `D:\setup\blender\blender.exe` (máy 1 là 5.2 → file lưu ở 5.2 mở bằng 5.1 có thể cảnh báo).
-  Git có trong PATH. KHÔNG có Python thường, uv, ffmpeg → web server dùng Python của Blender (cấu hình `web-may2` trong launch.json).
+  Git có trong PATH. KHÔNG có Python thường, uv, ffmpeg → web server dùng Python của Blender.
+  launch.json chạy qua `scripts/serve.ps1` (tự tìm Python: uv → Blender → PATH) nên dùng chung cho cả 2 máy.
   Blender MCP chưa chạy được ở máy này (thiếu uv). Ổ C chỉ còn ~24 GB trống.
 - PowerShell 5: file .ps1 có tiếng Việt phải lưu UTF-8 **có BOM**, nếu không sẽ lỗi cú pháp.
