@@ -5,6 +5,11 @@
 * Chun (Chun Studio): họa sĩ minh họa game/film. Dùng Figma, KHÔNG rành code → giải thích ngắn, bằng tiếng Việt, làm thay thay vì hướng dẫn gõ lệnh.
 * Mỗi khi cần hiệu ứng hình ảnh/chuyển động: gợi ý thư viện hoặc nguồn code/cảm hứng.
 
+## Bộ nhớ dự án (QUAN TRỌNG – đọc đầu mỗi phiên)
+
+* Đọc `Note/claude-memory.md`: góp ý của Chun (ưu tiên hơn file này – vd KHÔNG gửi ảnh nếu Chun không hỏi; sửa thẳng file blend final, không tạo bản mới), trạng thái pipeline, công cụ trên máy.
+* Chun làm trên 2 máy, lịch sử chat KHÔNG đồng bộ → điều gì cần nhớ lâu dài thì ghi vào `Note/claude-memory.md` (không dùng bộ nhớ riêng của máy), rồi commit + push.
+
 ## Mục tiêu
 
 Website portfolio dạng phòng 3D (cảm hứng: felixrieseberg.com/made-by-mechanical-means — Blender điều khiển bằng Python, bake ánh sáng, Three.js + shader trộn lightmap).
