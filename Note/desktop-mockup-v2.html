@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop Mockup v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  /* ẢNH TẠM (không phải tranh của Chun) – thay bằng file thật */
+  :root {
+    --p1: url('../web/textures/content/tablet_art.png');
+    --p2: url('../refs/MOOD/midjourney_example/Stylized_3D_miniature_artists_desk_diorama_hero_scene_for_a_f_c312406f-9a28-4bdb-afb2-36f529b0fea3_0.png');
+    --p3: url('../refs/MOOD/midjourney_example/Stylized_3D_miniature_artists_desk_diorama_hero_scene_for_a_f_76617cc6-7891-4e7b-98b7-233e018eeec9_1.png');
+    --p4: url('../refs/MOOD/midjourney_example/Stylized_3D_miniature_artists_desk_diorama_hero_scene_for_a_p_251dc32f-c03d-402a-bade-45e980467cdc_0.png');
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Montserrat, sans-serif; background: #2a2622; color: #f3ead9; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  .pill { font: 600 13px Montserrat; border: 1px solid #6b5f50; background: #3a332c; color: #f3ead9; padding: 7px 14px; border-radius: 99px; cursor: pointer; }
+  .pill.on { background: #f0b46a; color: #2a2622; border-color: #f0b46a; }
+  .hint { padding: 0 16px 10px; font-size: 13px; color: #c9bba5; max-width: 1150px; line-height: 1.5; }
+  .stage { display: flex; gap: 24px; padding: 0 16px 32px; flex-wrap: wrap; align-items: flex-start; }
+  .monitor { background: #1b1b1d; padding: 14px; border-radius: 10px; box-shadow: 0 20px 60px #0008; }
+  .big { width: min(1100px, calc(100vw - 32px)); }
+  .small { width: 300px; } .small .screen { pointer-events: none; }
+  .label { font-size: 12px; color: #a99a85; margin-top: 6px; max-width: 300px; }
+  .screen { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #000; }
+  .desk { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+          --paper: #efe6d4; --ink: #3a2a18; --accent: #c8553d; --gold: #f2c56b; --win: #efe6d4; }
+  .desk.night { --paper: #2c2733; --ink: #eadfcd; --accent: #e59a5b; --win: #2c2733; }
+  .wall { position: absolute; inset: 0; background: var(--p1) center/cover; }
+  .night .wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#1c2340d0, #2b1d2ad0); mix-blend-mode: multiply; }
+  .night .wall { filter: sepia(.15); }
+
+  /* Icon desktop (B) */
+  .icons { position: absolute; top: 44px; left: 44px; display: flex; flex-direction: column; gap: 26px; }
+  .ico { width: 170px; text-align: center; cursor: pointer; font: 600 20px Montserrat; color: #fff; text-shadow: 0 2px 5px #000d; }
+  .ico .g { width: 104px; height: 88px; margin: 0 auto 10px; position: relative; display: grid; place-items: center; }
+  .ico b { padding: 2px 8px; }
+  .ico:hover b { background: #1d4f91; }
+  .folder .g { background: var(--gold); border: 4px solid #3a2a18; border-radius: 4px 10px 6px 6px; box-shadow: 5px 5px 0 #3a2a18; }
+  .folder .g::before { content: ''; position: absolute; top: -20px; left: -4px; width: 48px; height: 20px; background: #e7b052; border: 4px solid #3a2a18; border-bottom: 0; border-radius: 6px 6px 0 0; }
+  .app .g { width: 92px; height: 92px; border-radius: 20px; border: 4px solid #3a2a18; box-shadow: 5px 5px 0 #3a2a18; font: 700 38px Montserrat; text-shadow: none; }
+  .primary .g { transform: scale(1.15); }
+  .start-here { position: absolute; left: 230px; top: 60px; background: #fff7e6; color: #3a2a18; font: 600 24px Montserrat; padding: 16px 22px; border: 4px solid #3a2a18; box-shadow: 6px 6px 0 #3a2a18; border-radius: 4px; }
+  .start-here::before { content: ''; position: absolute; left: -22px; top: 22px; border: 10px solid transparent; border-right: 14px solid #3a2a18; }
+  .start-here small { display: block; font: 500 18px Montserrat; opacity: .7; margin-top: 4px; }
+
+  /* Giấy note trên desktop = mở Notebook (C) */
+  .sticky { position: absolute; right: 60px; top: 60px; width: 250px; height: 220px; background: #ffd98a; color: #3b3027; padding: 26px 22px; transform: rotate(3deg);
+            font: 38px 'Patrick Hand', cursive; box-shadow: 0 12px 26px #0006; cursor: pointer; transition: transform .2s; }
+  .sticky::before { content: ''; position: absolute; top: -16px; left: 80px; width: 90px; height: 32px; background: #ffffff99; transform: rotate(-5deg); }
+  .sticky:hover { transform: rotate(0) scale(1.05); }
+  .sticky small { display: block; font-size: 26px; opacity: .75; margin-top: 10px; line-height: 1.15; }
+
+  /* Taskbar (B) với app ghim (A) */
+  .task { position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: var(--paper); border-top: 4px solid #3a2a18; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 14px; color: var(--ink); font: 600 20px Montserrat; }
+  .task .r { position: absolute; right: 18px; }
+  /* Logo Chrome vẽ bằng CSS */
+  .chromelogo { width: 64px; height: 64px; border-radius: 50%; position: relative; background: conic-gradient(from -60deg, #ea4335 0 120deg, #fbbc05 120deg 240deg, #34a853 240deg 360deg); }
+  .chromelogo::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; background: #4285f4; box-shadow: 0 0 0 5px #fff; }
+  .task .chromelogo { width: 34px; height: 34px; } .task .chromelogo::after { box-shadow: 0 0 0 3px #fff; }
+  /* Thư mục thể loại + gallery */
+  .cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; padding: 30px 40px; }
+  .cat { text-align: center; cursor: pointer; font: 700 21px Montserrat; }
+  .cat .g { width: 150px; height: 120px; margin: 0 auto 14px; background: var(--gold); border: 4px solid #3a2a18; border-radius: 4px 12px 8px 8px; box-shadow: 6px 6px 0 #3a2a18; position: relative; background-size: cover; }
+  .cat .g::before { content: ''; position: absolute; top: -22px; left: -4px; width: 64px; height: 22px; background: #e7b052; border: 4px solid #3a2a18; border-bottom: 0; border-radius: 6px 6px 0 0; }
+  .cat .g i { position: absolute; inset: 14px 14px 10px; background-size: cover; background-position: center; border: 2px solid #3a2a18; transform: rotate(-3deg); }
+  .cat:hover .g { transform: translateY(-4px); }
+  .cat p { margin: 4px 0 0; font: 500 16px Montserrat; opacity: .65; }
+  .tag { display: inline-block; font: 600 14px Montserrat; padding: 3px 10px; border-radius: 99px; background: var(--accent); color: #fff; margin-top: 6px; }
+  .viewer { display: grid; grid-template-columns: 1fr 360px; gap: 26px; padding: 6px 26px 26px; flex: 1; min-height: 0; }
+  .viewer .art { border: 3px solid #3a2a18; background-size: contain; background-repeat: no-repeat; background-position: center; background-color: #0003; }
+  .viewer h2 { font: 700 38px Montserrat; margin: 0 0 8px; }
+  /* Bookmark mạng xã hội: logo + màu thương hiệu + tên */
+  .bm .s { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 8px; color: #fff; background: var(--c); }
+  .bm .s i { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; font: 800 16px Montserrat; font-style: normal; background: #ffffff33; }
+  .task .btn { border: 3px solid currentColor; padding: 6px 14px; box-shadow: 3px 3px 0 currentColor; cursor: pointer; display: flex; gap: 8px; align-items: center; background: var(--paper); }
+  .task .btn.on { background: var(--gold); color: #3a2a18; }
+  .task .pin { width: 50px; height: 50px; border-radius: 10px; border: 3px solid #3a2a18; display: grid; place-items: center; font: 700 20px Montserrat; cursor: pointer; }
+  .task .r { margin-left: auto; font-weight: 600; }
+
+  /* Cửa sổ chung (khung retro B) */
+  .win { position: absolute; left: 260px; top: 50px; width: 1400px; height: 900px; background: var(--win); color: var(--ink); border: 4px solid #3a2a18; box-shadow: 10px 10px 0 #3a2a18a0; display: flex; flex-direction: column; }
+  .bar { height: 48px; flex: none; display: flex; align-items: center; padding: 0 10px; gap: 10px; border-bottom: 4px solid #3a2a18; background: repeating-linear-gradient(var(--accent) 0 4px, var(--win) 4px 8px); }
+  .bar span { background: var(--win); padding: 2px 14px; margin: 0 auto; font: 700 20px Montserrat; }
+  .bar .x { width: 30px; height: 30px; border: 3px solid currentColor; background: var(--win); cursor: pointer; display: grid; place-items: center; font: 700 18px Montserrat; }
+  .crumb { padding: 12px 22px; font: 500 18px Montserrat; opacity: .8; }
+  .crumb a { cursor: pointer; text-decoration: underline; }
+
+  .works { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 10px 26px 26px; }
+  .card { cursor: pointer; }
+  .card .t { aspect-ratio: 4/3; border: 3px solid #3a2a18; background-size: cover; background-position: center; }
+  .card:hover .t { box-shadow: 6px 6px 0 var(--accent); }
+  .card h4 { margin: 10px 0 2px; font: 700 20px Montserrat; } .card p { margin: 0; font: 500 16px Montserrat; opacity: .7; }
+
+  .proj { display: grid; grid-template-columns: 1fr 400px; gap: 26px; padding: 6px 26px 26px; flex: 1; min-height: 0; }
+  .proj .art { border: 3px solid #3a2a18; background-size: cover; background-position: center; }
+  .proj h2 { font: 700 40px Montserrat; margin: 0 0 6px; } .proj .role { font: 600 20px Montserrat; color: var(--accent); }
+  .proj p { font: 400 19px/1.55 Montserrat; }
+  .act { display: block; width: 100%; margin-top: 14px; padding: 16px; font: 700 19px Montserrat; text-align: left; border: 3px solid #3a2a18; box-shadow: 4px 4px 0 #3a2a18; background: var(--gold); color: #3a2a18; cursor: pointer; }
+  .act.ghost { background: transparent; color: var(--ink); }
+  .ph { display: inline-block; font: 600 14px Montserrat; background: #c8553d; color: #fff; padding: 2px 8px; border-radius: 4px; vertical-align: middle; }
+
+  /* Bên trong Photoshop / Blender (A) */
+  .app-body { flex: 1; display: grid; grid-template-columns: 1fr 340px; gap: 0; background: #2b2a30; color: #ddd; min-height: 0; }
+  .app-body .view { margin: 18px; background-size: contain; background-repeat: no-repeat; background-position: center; background-color: #1f1e23; position: relative; }
+  .app-body .side { background: #35343b; padding: 16px; display: flex; flex-direction: column; gap: 10px; font: 500 18px Montserrat; }
+  .app-body .side h5 { margin: 0 0 6px; font: 700 16px Montserrat; letter-spacing: .08em; opacity: .6; }
+  .layer { display: flex; align-items: center; gap: 12px; padding: 10px; background: #2b2a30; border-radius: 6px; cursor: pointer; }
+  .layer .eye { width: 28px; text-align: center; } .layer.off { opacity: .45; }
+  .layer b { width: 64px; height: 46px; border-radius: 4px; background-size: cover; background-position: center; }
+  .tabs2 { display: flex; gap: 6px; padding: 0 18px; background: #232227; }
+  .tabs2 div { padding: 10px 18px; font: 600 16px Montserrat; cursor: pointer; color: #aaa; }
+  .tabs2 div.on { background: #2b2a30; color: #fff; }
+  .wire { position: absolute; inset: 0; background-image: linear-gradient(#ffffff22 1px, transparent 1px), linear-gradient(90deg, #ffffff22 1px, transparent 1px); background-size: 60px 60px; }
+
+  /* Chrome */
+  .chrome { flex: 1; background: #faf6ee; color: #2b2520; display: flex; flex-direction: column; min-height: 0; }
+  .night .chrome { background: #221f27; color: #eadfcd; }
+  .addr { display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: #e9e1d2; font: 500 17px Montserrat; color: #555; }
+  .night .addr { background: #2f2b36; color: #bbb; }
+  .addr div { flex: 1; background: #fff; border-radius: 99px; padding: 8px 18px; } .night .addr div { background: #3a3542; }
+  .bm { display: flex; gap: 10px; padding: 8px 16px; border-bottom: 1px solid #0002; font: 600 16px Montserrat; }
+  .bm span { padding: 6px 12px; border-radius: 6px; background: #0000000d; cursor: pointer; }
+  .hero { margin: 22px 30px 0; height: 240px; background: var(--p2) center 60%/cover; border-radius: 10px; }
+  .ct { padding: 20px 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  .ct h2 { font: 700 40px Montserrat; margin: 0 0 8px; } .ct p { font: 400 18px/1.5 Montserrat; margin: 0 0 10px; }
+  .svc { display: flex; flex-wrap: wrap; gap: 8px; } .svc span { border: 2px solid currentColor; border-radius: 99px; padding: 6px 14px; font: 600 16px Montserrat; }
+
+  /* Notebook (C) – cùng 1 thành phần cho: giấy note trên desktop + cuốn sổ trên bàn */
+  .nb { position: absolute; width: 760px; height: 880px; background: #fbf3e3; color: #3b3027; border-radius: 18px; padding: 40px 50px 40px 60px;
+        background-image: linear-gradient(#e7dcc6 1px, transparent 1px), linear-gradient(90deg, #e7dcc6 1px, transparent 1px); background-size: 40px 40px;
+        box-shadow: 0 30px 60px #0008, inset 18px 0 0 #d9c7a6; font-family: 'Patrick Hand', cursive; }
+  .night .nb, .nb.night { background-color: #f1e4cc; }
+  .in-screen .nb { right: 190px; top: 40px; transform: rotate(.6deg); }
+  .nb h2 { font-size: 58px; margin: 0 0 4px; font-weight: 400; }
+  .nb .sub { font-size: 26px; opacity: .65; margin-bottom: 18px; }
+  .nb .close { position: absolute; left: 100%; top: 36px; background: #e86a5a; color: #fff; font-size: 40px; padding: 4px 22px; border-radius: 0 12px 12px 0; cursor: pointer; }
+  .nb .tabs { position: absolute; left: 100%; top: 120px; display: flex; flex-direction: column; gap: 10px; }
+  .nb .tabs b { color: #fff; font-size: 28px; font-weight: 400; padding: 12px 18px; border-radius: 0 12px 12px 0; cursor: pointer; opacity: .75; }
+  .nb .tabs b.on { opacity: 1; transform: translateX(8px); }
+  .nb .tabs b:nth-child(1) { background: #8fbf7a; } .nb .tabs b:nth-child(2) { background: #7fa9d6; } .nb .tabs b:nth-child(3) { background: #c99be0; }
+  .nb ul { list-style: none; padding: 0; margin: 0; }
+  .nb li { font-size: 32px; padding: 10px 6px; border-bottom: 2px dashed #d9c7a6; display: flex; gap: 14px; align-items: baseline; }
+  .nb li.link { cursor: pointer; } .nb li.link:hover { background: #ffd98a66; }
+  .nb li em { margin-left: auto; font-size: 22px; opacity: .6; font-style: normal; }
+  .nb .sec { font-size: 24px; letter-spacing: .05em; opacity: .55; margin: 18px 0 2px; text-transform: uppercase; }
+  .nb .bar2 { height: 18px; background: #e7dcc6; border-radius: 9px; overflow: hidden; margin: 4px 0 10px; }
+  .nb .bar2 i { display: block; height: 100%; background: #8fbf7a; }
+
+  /* Notebook ngoài màn hình (khi bấm cuốn sổ 3D trên bàn) */
+  .page-nb { position: fixed; inset: 0; background: #0009; display: none; z-index: 50; }
+  .page-nb.open { display: block; }
+  .page-nb .holder { position: absolute; right: calc(4vw + 160px); top: 50%; width: 760px; height: 880px; transform-origin: 100% 50%; }
+  .page-nb .nb { position: relative; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fbf3e3; color: #3b3027; font: 26px 'Patrick Hand'; padding: 10px 22px; border-radius: 10px; box-shadow: 0 8px 20px #0007; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 60; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Màn hình desktop v2: A+B trên máy, C = Notebook</h1>
+  <button class="pill on" data-mood="night">Đêm (chính)</button>
+  <button class="pill" data-mood="day">Ngày</button>
+  <span style="width:10px"></span>
+  <button class="pill" id="idleBtn">Xem trạng thái “nhìn từ xa”</button>
+  <button class="pill" id="deskNb">📒 Bấm cuốn sổ trên bàn (3D)</button>
+  <button class="pill" id="reset">Xoá tiến độ</button>
+</header>
+<p class="hint"><b>Wireframe – Chun sẽ thiết kế lại giao diện.</b> Thử: Selected Works → thư mục thể loại → gallery → tranh (tiêu đề + thể loại). Photoshop / Blender là luồng riêng để xem quá trình. Tờ note vàng góc phải màn hình và nút “cuốn sổ trên bàn” mở <b>cùng một</b> Notebook (menu + milestone). Tiến độ tính từ dữ liệu, không đếm cú click. Tranh và link là <b>ảnh/nội dung tạm</b>.</p>
+<div class="stage">
+  <div class="monitor big"><div class="screen" id="big"></div></div>
+  <div><div class="monitor small"><div class="screen" id="small"></div></div>
+    <div class="label">Cỡ thật trong phòng (~300 px). Đây là ảnh phát sáng cho Blender và texture “idle” trên web: chỉ wallpaper, icon to, 1 gợi ý “Start here”.</div></div>
+</div>
+<div class="page-nb" id="pageNb"><div class="holder" id="pageNbHolder"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Dữ liệu: 1 nguồn duy nhất cho mọi lối vào (spec mục 6) =====
+const PROJECTS = [
+  { id: 'p1', title: 'Project One',   role: 'Splash art',        img: 'var(--p1)', desc: 'Short context about the project, the client and what was asked.' },
+  { id: 'p2', title: 'Project Two',   role: 'Key art',           img: 'var(--p2)', desc: 'Short context about the project, the client and what was asked.' },
+  { id: 'p3', title: 'Project Three', role: 'Card illustration', img: 'var(--p3)', desc: 'Short context about the project, the client and what was asked.' },
+  { id: 'p4', title: 'Project Four',  role: 'Concept art',       img: 'var(--p4)', desc: 'Short context about the project, the client and what was asked.' },
+];
+// Selected Works: mỗi tranh = 1 bản ghi (tiêu đề + thể loại). Thư mục tự sinh từ thể loại.
+const CATS = ['Game Art', 'Splash Art', 'Key Art', 'Card Illustration', 'Concept Art'];
+const IMGS = ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p4)'];
+const ARTWORKS = CATS.flatMap((cat, ci) => [0, 1, 2, 3].slice(0, 4 - (ci % 2)).map((k) =>
+  ({ id: `a${ci}${k}`, title: `${cat} – Artwork ${k + 1}`, cat, img: IMGS[(ci + k) % 4] })));
+// Bookmark mạng xã hội: logo (tạm bằng chữ – bản thật dùng logo chính thức SVG) + màu thương hiệu + tên
+const SOCIAL = [
+  { name: 'ArtStation', c: '#13AFF0', logo: 'A' },
+  { name: 'Instagram', c: 'linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)', logo: '◎' },
+  { name: 'Behance', c: '#1769FF', logo: 'Bē' },
+  { name: 'LinkedIn', c: '#0A66C2', logo: 'in' },
+  { name: 'X', c: '#000000', logo: '𝕏' },
+];
+// Các bước quá trình (Photoshop) = 1 lớp, mô phỏng bằng filter
+const PS_LAYERS = [
+  { id: 'final', name: 'Final paint', f: 'none' },
+  { id: 'light', name: 'Lighting pass', f: 'saturate(.55) brightness(.9)' },
+  { id: 'flat',  name: 'Color flats', f: 'saturate(.4) contrast(.7) blur(2px)' },
+  { id: 'sketch',name: 'Sketch', f: 'grayscale(1) contrast(1.8) brightness(1.25)' },
+];
+const BL_STAGES = [
+  { id: 'block', name: 'Blockout', f: 'grayscale(1) contrast(.6) brightness(1.2) blur(3px)', wire: true },
+  { id: 'light', name: 'Lighting', f: 'grayscale(.3) brightness(.85)' },
+  { id: 'render', name: 'Render', f: 'none' },
+];
+// Milestone: essential vs optional; trạng thái do SỰ KIỆN có ý nghĩa đặt (spec mục 4.5, 7)
+const MILESTONES = [
+  { id: 'works',    label: 'View a selected work',      essential: true,  go: 'works' },
+  { id: 'process',  label: 'Explore a process example', essential: true,  go: 'ps' },
+  { id: 'about',    label: 'Meet the artist (card box)',essential: true,  go: '3d:cardbox' },
+  { id: 'contact',  label: 'Say hello',                 essential: true,  go: 'chrome' },
+  { id: 'pinboard', label: 'Read the career pinboard',  essential: false, go: '3d:pinboard' },
+  { id: 'book',     label: 'Open the artbook',          essential: false, go: '3d:books' },
+  { id: 'secret',   label: 'A studio secret',           essential: false, hidden: true },
+];
+const CONTENTS = [
+  { label: 'Selected Works', go: 'works' },
+  { label: 'Process (Photoshop / Blender)', go: 'ps' },
+  { label: 'About me', go: '3d:cardbox', where: 'card box' },
+  { label: 'Career', go: '3d:pinboard', where: 'pinboard' },
+  { label: 'Process videos', go: '3d:tablet', where: 'tablet' },
+  { label: 'Contact', go: 'chrome' },
+  { label: 'Back to studio', go: '3d:home' },
+];
+
+// ===== Trạng thái (chỉ trong phiên, spec 7.3) =====
+const S = { cat: null, art: null, mood: 'night', idle: false, win: null, project: null, psOff: {}, blStage: 'render', nbTab: 0, nbOpen: false, ms: {} };
+const mark = (id, st) => { const cur = S.ms[id]; if (cur === 'completed') return; if (st === 'discovered' && cur) return; S.ms[id] = st; };
+const progress = () => { const done = MILESTONES.filter(m => S.ms[m.id]).length; return { done, total: MILESTONES.length }; };
+
+// ===== Notebook (dùng chung) =====
+function notebookHTML(night) {
+  const { done, total } = progress();
+  const icon = (m) => ({ completed: '●', discovered: '◐' }[S.ms[m.id]] || '○');
+  const tabs = ['Contents', 'Milestones', 'Notes'];
+  let body = '';
+  if (S.nbTab === 0) body = `<ul>${CONTENTS.map(c => `<li class="link" data-go="${c.go}">→ ${c.label}${c.where ? `<em>${c.where}</em>` : ''}</li>`).join('')}</ul>`;
+  if (S.nbTab === 1) {
+    const row = (m) => `<li class="${m.go ? 'link' : ''}" data-go="${m.go || ''}">${icon(m)} ${m.hidden && !S.ms[m.id] ? '???' : m.label}<em>${S.ms[m.id] || ''}</em></li>`;
+    body = `<div class="sub">${done} of ${total} discoveries found</div><div class="bar2"><i style="width:${done / total * 100}%"></i></div>
+      <div class="sec">The essentials</div><ul>${MILESTONES.filter(m => m.essential).map(row).join('')}</ul>
+      <div class="sec">Little extras – no pressure</div><ul>${MILESTONES.filter(m => !m.essential).map(row).join('')}</ul>`;
+  }
+  if (S.nbTab === 2) body = `<ul><li>Coffee #3 today. The duck disapproves.</li><li>Remember: lighting first, details later.</li><li style="opacity:.6">(Ghi chú thật do Chun viết)</li></ul>`;
+  return `<div class="nb ${night ? 'night' : ''}"><div class="close" data-nbclose>✕</div>
+    <div class="tabs">${tabs.map((t, i) => `<b class="${i === S.nbTab ? 'on' : ''}" data-nbtab="${i}">${t}</b>`).join('')}</div>
+    <h2>Chun's notebook</h2>${S.nbTab !== 1 ? `<div class="sub">${done} of ${total} found · pick a page</div>` : ''}${body}</div>`;
+}
+
+// ===== Cửa sổ =====
+const P = () => PROJECTS.find(p => p.id === S.project) || PROJECTS[0];
+const bar = (t) => `<div class="bar"><div class="x" data-close>✕</div><span>${t}</span></div>`;
+const WIN = {
+  works: () => `<div class="win">${bar('Selected Works')}
+    <div class="crumb">${CATS.length} folders · ${ARTWORKS.length} artworks <span class="ph">ảnh tạm</span></div>
+    <div class="cats">${CATS.map(c => { const list = ARTWORKS.filter(a => a.cat === c);
+      return `<div class="cat" data-cat="${c}"><div class="g"><i style="background-image:${list[0].img}"></i></div>${c}<p>${list.length} artworks</p></div>`; }).join('')}</div></div>`,
+  gallery: () => { const list = ARTWORKS.filter(a => a.cat === S.cat); return `<div class="win">${bar(S.cat)}
+    <div class="crumb"><a data-go="works">Selected Works</a> / ${S.cat}</div>
+    <div class="works">${list.map(a => `<div class="card" data-art="${a.id}"><div class="t" style="background-image:${a.img}"></div><h4>${a.title}</h4><span class="tag">${a.cat}</span></div>`).join('')}</div></div>`; },
+  art: () => { const a = ARTWORKS.find(x => x.id === S.art); return `<div class="win">${bar(a.title)}
+    <div class="crumb"><a data-go="works">Selected Works</a> / <a data-cat="${a.cat}">${a.cat}</a> / ${a.title}</div>
+    <div class="viewer"><div class="art" style="background-image:${a.img}"></div>
+      <div><h2>${a.title}</h2><span class="tag">${a.cat}</span><p style="font:400 18px/1.55 Montserrat;opacity:.75">Short caption (optional): client, year, tools.</p>
+      <button class="act ghost" data-art-step="-1">← Previous</button><button class="act ghost" data-art-step="1">Next →</button>
+      <button class="act ghost" data-cat="${a.cat}">Back to ${a.cat}</button></div></div></div>`; },
+  ps: () => { const p = P(); const top = PS_LAYERS.find(l => !S.psOff[l.id]);
+    return `<div class="win">${bar('Photoshop — ' + p.title + '.psd')}
+    <div class="tabs2">${PROJECTS.map(q => `<div class="${q.id === p.id ? 'on' : ''}" data-psproj="${q.id}">${q.title}.psd</div>`).join('')}</div>
+    <div class="app-body"><div class="view" style="background-image:${p.img};filter:${top ? top.f : 'opacity(0)'}"></div>
+      <div class="side"><h5>LAYERS · click 👁 to peel back</h5>${PS_LAYERS.map(l => `<div class="layer ${S.psOff[l.id] ? 'off' : ''}" data-layer="${l.id}"><span class="eye">${S.psOff[l.id] ? '–' : '👁'}</span><b style="background-image:${p.img};filter:${l.f}"></b>${l.name}</div>`).join('')}
+      <p style="font-size:15px;opacity:.6;margin-top:auto">Tắt lớp trên để thấy bước trước. Ảnh mỗi lớp = file thật Chun xuất từ PSD.</p></div></div></div>`; },
+  bl: () => { const p = P(); const st = BL_STAGES.find(s => s.id === S.blStage);
+    return `<div class="win">${bar('Blender — ' + p.title + '.blend')}
+    <div class="tabs2">${BL_STAGES.map(s => `<div class="${s.id === S.blStage ? 'on' : ''}" data-bl="${s.id}">${s.name}</div>`).join('')}</div>
+    <div class="app-body"><div class="view" style="background-image:${p.img};filter:${st.f}">${st.wire ? '<div class="wire"></div>' : ''}</div>
+      <div class="side"><h5>OUTLINER</h5><div class="layer">📷 Camera</div><div class="layer">💡 Key light</div><div class="layer">▦ Blockout</div>
+      <p style="font-size:15px;opacity:.6;margin-top:auto">3 tab = 3 ảnh/clip thật: blockout → ánh sáng → render.</p></div></div></div>`; },
+  chrome: () => `<div class="win">${bar('Chrome')}
+    <div class="chrome"><div class="addr">◀ ▶ ⟳<div>chun.studio/hello</div></div>
+    <div class="bm">${SOCIAL.map(s => `<div class="s" style="--c:${s.c}" data-contact><i>${s.logo}</i>${s.name}</div>`).join('')}<span class="ph" style="align-self:center">link tạm</span></div>
+    <div class="hero"></div>
+    <div class="ct"><div><h2>Let's work together</h2><p>Splash art, key art, card illustration and concept art for games and film.</p>
+      <div class="svc"><span>Splash art</span><span>Key art</span><span>Card illustration</span><span>Concept art</span><span>Visual development</span></div></div>
+      <div><p><b>hello@chun.studio</b> <span class="ph">tạm</span></p>
+      <button class="act" data-contact>✉ Copy email</button><button class="act ghost" data-contact>Open mail app</button>
+      <p style="font-size:15px;opacity:.6;margin-top:12px">Form “nhận email giới thiệu”: chỉ bật khi có dịch vụ gửi thật (Formspree/Resend) – không giả lập “đã gửi”.</p></div></div></div></div>`,
+};
+
+// ===== Vẽ màn hình =====
+function deskHTML(idle) {
+  const { done, total } = progress();
+  const w = !idle && S.win ? WIN[S.win]() : '';
+  const tb = (id, label, color, fg) => `<div class="pin" data-go="${id}" style="background:${color};color:${fg}" title="${id}">${label}</div>`;
+  return `<div class="desk ${S.mood === 'night' ? 'night' : ''} ${idle ? '' : 'in-screen'}"><div class="wall"></div>
+    <div class="icons">
+      <div class="ico folder primary" data-go="works"><div class="g"></div><b>Selected Works</b></div>
+      <div class="ico app" data-go="ps"><div class="g" style="background:#001e36;color:#31a8ff">Ps</div><b>Photoshop</b></div>
+      <div class="ico app" data-go="bl"><div class="g" style="background:#ea7600;color:#fff">Bl</div><b>Blender</b></div>
+      <div class="ico app" data-go="chrome"><div class="g" style="background:#fff"><div class="chromelogo"></div></div><b>Contact</b></div>
+    </div>
+    ${idle ? `<div class="start-here">Start here<small>my selected works</small></div>` : ''}
+    ${!S.nbOpen || idle ? `<div class="sticky" data-nb>Notebook<small>${done}/${total} found<br>menu ✎</small></div>` : ''}
+    ${w}
+    ${S.nbOpen && !idle ? notebookHTML() : ''}
+    <div class="task"><div class="btn ${S.nbOpen && !idle ? 'on' : ''}" data-nb>✎ Chun</div>
+      ${tb('works', '▤', '#f2c56b', '#3a2a18')}${tb('ps', 'Ps', '#001e36', '#31a8ff')}${tb('bl', 'Bl', '#ea7600', '#fff')}${tb('chrome', '<div class="chromelogo"></div>', '#fff', '#4285f4')}
+      ${!idle && S.win ? `<div class="btn on">${{ works: 'Selected Works', gallery: S.cat, art: 'Viewer', ps: 'Photoshop', bl: 'Blender', chrome: 'Chrome' }[S.win]}</div>` : ''}
+      <span class="r">${S.mood === 'night' ? '☾ 11:40 PM' : '☀ 5:40 PM'}</span></div></div>`;
+}
+const fit = (scr) => { const d = scr.querySelector('.desk'); if (d) d.style.transform = `scale(${scr.clientWidth / 1920})`; };
+function render() {
+  const big = document.getElementById('big'), small = document.getElementById('small');
+  big.innerHTML = deskHTML(S.idle); small.innerHTML = deskHTML(true); fit(big); fit(small);
+  const pn = document.getElementById('pageNb'); pn.classList.toggle('open', S.pageNb === true);
+  if (S.pageNb) { const h = document.getElementById('pageNbHolder'); h.innerHTML = notebookHTML(); h.style.transform = `translateY(-50%) scale(${Math.min(1, innerHeight * .9 / 880)})`; }
+}
+let tt; function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
+
+// ===== Điều hướng chung (desktop, notebook trong màn hình, notebook ngoài) =====
+function go(where) {
+  if (!where) return;
+  if (where.startsWith('3d:')) { S.pageNb = false; S.nbOpen = false; toast('(Trên web thật: camera bay tới ' + where.slice(3) + ')'); render(); return; }
+  S.idle = false; S.pageNb = false; S.nbOpen = false; document.getElementById('idleBtn').classList.remove('on');
+  if (where === 'works') mark('works', 'discovered');
+  if (where === 'ps' || where === 'bl') mark('process', 'discovered');
+  if (where === 'chrome') mark('contact', 'discovered');
+  S.win = where; render();
+}
+function handle(e) {
+  const t = e.target;
+  const q = (s) => t.closest(s);
+  if (q('[data-nbclose]')) { S.nbOpen = false; S.pageNb = false; return render(); }
+  if (q('[data-nbtab]')) { S.nbTab = +q('[data-nbtab]').dataset.nbtab; return render(); }
+  if (q('[data-nb]')) { S.idle = false; S.nbOpen = !S.nbOpen; return render(); }
+  if (q('[data-close]')) { S.win = null; return render(); }
+  if (q('[data-cat]')) { S.cat = q('[data-cat]').dataset.cat; S.win = 'gallery'; mark('works', 'discovered'); return render(); }
+  if (q('[data-art]')) { S.art = q('[data-art]').dataset.art; S.win = 'art'; mark('works', 'completed'); return render(); }
+  if (q('[data-art-step]')) { const list = ARTWORKS.filter(a => a.cat === S.cat); const i = list.findIndex(a => a.id === S.art);
+    S.art = list[(i + +q('[data-art-step]').dataset.artStep + list.length) % list.length].id; return render(); }
+  if (q('[data-psproj]')) { S.project = q('[data-psproj]').dataset.psproj; return render(); }
+  if (q('[data-layer]')) { const id = q('[data-layer]').dataset.layer; S.psOff[id] = !S.psOff[id]; mark('process', 'completed'); return render(); }
+  if (q('[data-bl]')) { S.blStage = q('[data-bl]').dataset.bl; mark('process', 'completed'); return render(); }
+  if (q('[data-contact]')) { mark('contact', 'completed'); toast('(Thật: copy email / mở mailto)'); return render(); }
+  if (q('[data-go]')) return go(q('[data-go]').dataset.go);
+}
+document.getElementById('big').addEventListener('click', handle);
+document.getElementById('pageNb').addEventListener('click', (e) => { if (e.target.id === 'pageNb') { S.pageNb = false; return render(); } handle(e); });
+document.getElementById('deskNb').onclick = () => { S.pageNb = true; S.nbOpen = false; render(); };
+document.getElementById('idleBtn').onclick = (e) => { S.idle = !S.idle; e.target.classList.toggle('on', S.idle); render(); };
+document.getElementById('reset').onclick = () => { S.ms = {}; S.psOff = {}; render(); };
+document.querySelectorAll('[data-mood]').forEach(b => b.onclick = () => { S.mood = b.dataset.mood; document.querySelectorAll('[data-mood]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.pageNb || S.nbOpen) { S.pageNb = S.nbOpen = false; } else S.win = null; render(); } });
+addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>

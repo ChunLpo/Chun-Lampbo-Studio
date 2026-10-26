@@ -1,0 +1,120 @@
+/* Chun Studio – giao diện tối giản trên nền cảnh 3D. Font Montserrat. */
+:root {
+  --text: #fff;
+  --text-dim: rgba(255, 255, 255, 0.72);
+  --glass: rgba(20, 18, 24, 0.35);
+  --stroke: rgba(255, 255, 255, 0.18);
+  --accent: #f3c58a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #15131a; }
+body { font-family: "Montserrat", system-ui, sans-serif; color: var(--text); }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Thanh trên: gradient tối ~0.30, cao 130px, blur 10px */
+.topbar {
+  /* vùng mờ thấp + mỏng hơn (chỉ sau chữ menu) -> không làm mờ ảnh phòng */
+  position: fixed; top: 0; left: 0; right: 0; height: 78px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 24px 40px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0));
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent);
+  pointer-events: none; z-index: 10;
+}
+.topbar a { pointer-events: auto; color: var(--text); text-decoration: none; }
+.logo { font-weight: 700; font-size: 20px; letter-spacing: 0.02em; }
+
+/* Nút ngày / đêm: góc phải dưới */
+.brand { display: flex; align-items: center; gap: 18px; }
+.mood-toggle {
+  pointer-events: auto; cursor: pointer; position: fixed; z-index: 10; right: 40px; bottom: 36px;
+  width: 58px; height: 30px; padding: 0; border-radius: 999px;
+  background: rgba(255, 214, 150, 0.22); border: 1px solid var(--stroke);
+  backdrop-filter: blur(10px); transition: background 0.5s;
+}
+.mood-toggle:hover { background: rgba(255, 214, 150, 0.32); }
+.mood-knob {
+  position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #ffd98f; box-shadow: 0 0 12px rgba(255, 200, 110, 0.7);
+  display: grid; place-items: center;
+  transition: transform 0.5s cubic-bezier(.5, 0, .2, 1), background 0.5s, box-shadow 0.5s;
+}
+.mood-knob svg { position: absolute; width: 14px; height: 14px; transition: opacity 0.4s; }
+.ico-sun { fill: #b86a1c; stroke: #b86a1c; }
+.ico-moon { fill: #4b4f86; opacity: 0; }
+body.is-night .mood-toggle { background: rgba(120, 120, 200, 0.22); }
+body.is-night .mood-knob { transform: translateX(28px); background: #dfe3ff; box-shadow: 0 0 12px rgba(170, 180, 255, 0.6); }
+body.is-night .ico-sun { opacity: 0; }
+body.is-night .ico-moon { opacity: 1; }
+.menu { display: flex; gap: 32px; font-weight: 500; font-size: 15px; }
+.menu a { color: var(--text-dim); transition: color 0.2s; }
+.menu a:hover, .menu a.active { color: var(--text); }
+
+.btn {
+  position: fixed; z-index: 10; cursor: pointer;
+  font: 600 14px "Montserrat", sans-serif; color: var(--text);
+  padding: 12px 22px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--stroke);
+  backdrop-filter: blur(10px); transition: background 0.2s, transform 0.2s;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+.contact-btn { left: 40px; bottom: 36px; }
+.back-btn { left: 40px; top: 96px; }
+.fx-btn { right: 112px; bottom: 36px; font-size: 12px; padding: 7px 14px; }
+
+/* Wacom: tab tranh + nút phủ lại (góc phải trên) */
+.scratch-ui { position: fixed; right: 40px; top: 96px; z-index: 12; display: flex; gap: 8px; }
+.btn-tab {
+  cursor: pointer; font: 600 13px "Montserrat", sans-serif; color: var(--text);
+  padding: 9px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--stroke);
+  backdrop-filter: blur(10px); transition: background 0.2s;
+}
+.btn-tab:hover { background: rgba(255, 255, 255, 0.16); }
+.btn-tab.on { background: rgba(255, 236, 200, 0.9); color: #2e2a26; }
+.btn-tab.ghost { margin-left: 8px; }
+
+/* tên bài radio */
+.radio-toast {
+  position: fixed; left: 50%; bottom: 40px; transform: translate(-50%, 12px); z-index: 20;
+  padding: 10px 18px; border-radius: 999px; font: 600 13px "Montserrat", sans-serif; color: var(--text);
+  background: var(--glass); border: 1px solid var(--stroke); backdrop-filter: blur(10px);
+  opacity: 0; transition: opacity 0.35s, transform 0.35s; pointer-events: none;
+}
+.radio-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Màn hình chờ */
+.loader {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 22px; background: #15131a;
+  transition: opacity 0.8s;
+}
+.loader.done { opacity: 0; pointer-events: none; }
+.loader-name { font-weight: 600; font-size: 22px; letter-spacing: 0.3em; text-transform: uppercase; }
+.loader-bar { width: 220px; height: 3px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; }
+.loader-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+
+/* Gợi ý khi rê chuột lên vật */
+.hint {
+  position: fixed; z-index: 20; pointer-events: none; padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; background: var(--glass); border: 1px solid var(--stroke);
+  backdrop-filter: blur(8px); opacity: 0; transform: translate(14px, 14px); transition: opacity 0.15s;
+}
+.hint.show { opacity: 1; }
+
+/* Ô nhập email thật đặt lên màn hình (dùng khi mở cửa sổ Chrome) */
+.screen-input {
+  position: fixed; z-index: 15; font: 500 14px "Montserrat", sans-serif;
+  padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; outline: none;
+}
+
+@media (max-width: 760px) {
+  .topbar { padding: 18px 20px; height: 66px; }
+  .menu { gap: 16px; font-size: 13px; }
+  .contact-btn { left: 20px; bottom: 20px; }
+  .fx-btn { right: 90px; bottom: 20px; }
+  .mood-toggle { right: 20px; bottom: 20px; }
+}

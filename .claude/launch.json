@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
+      "runtimeArgs": ["scripts/dev_server.py", "5174", "web"],
+      "port": 5174
+    },
+    {
+      "name": "web-alt",
+      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
+      "runtimeArgs": ["scripts/dev_server.py", "5176", "web"],
+      "port": 5176,
+      "autoPort": false
+    },
+    {
+      "name": "deploy",
+      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
+      "runtimeArgs": ["scripts/dev_server.py", "5177", "deploy"],
+      "port": 5177
+    },
+    {
+      "name": "notes",
+      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
+      "runtimeArgs": ["scripts/dev_server.py", "5181", "."],
+      "port": 5181
+    }
+  ]
+}

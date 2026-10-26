@@ -1,0 +1,44 @@
+{
+  "_note": "Danh sách âm thanh (nguồn CC0, xem CREDITS.md). volume 0..1; pitchJitter = lệch cao độ ngẫu nhiên mỗi lần phát; variants = chọn ngẫu nhiên 1 file. Đổi âm: sửa scripts/09_build_web_sounds.py rồi chạy lại.",
+  "master": { "sfx": 0.7, "ambience": 0.35, "startMuted": false, "hoverTick": true },
+  "sounds": {
+    "_cycle": "cycle = phát lần lượt các file theo số thứ tự (1 -> 2 -> 3 -> 1...) mỗi lần hover/click. Âm của Chun: refs/SFX_chun",
+    "ui_hover":      { "variants": ["hover.mp3", "hover2.mp3"], "cycle": true, "volume": 0.1, "group": "ui" },
+    "key_press":     { "variants": ["keyboard.mp3"], "cycle": true, "volume": 0.3, "group": "desk" },
+    "wacom_draw":    { "variants": ["wacom_draw.mp3", "wacom_draw2.mp3"], "cycle": true, "volume": 1.0, "group": "tablet" },
+
+    "coffee_sip":    { "file": "coffee_sip.mp3",    "volume": 0.7,  "pitchJitter": 0.06, "group": "mug" },
+    "coffee_pour":   { "file": "coffee_pour.mp3",   "volume": 3.0, "pitchJitter": 0.03, "group": "mug" },
+
+    "book_pull":     { "file": "book_pull.mp3",     "volume": 0.6,  "pitchJitter": 0.05, "group": "books" },
+    "book_place":    { "file": "book_place.mp3",    "volume": 0.55, "pitchJitter": 0.05, "group": "books" },
+    "book_open":     { "file": "book_open.mp3",     "volume": 0.7,  "pitchJitter": 0.04, "group": "books" },
+    "book_close":    { "file": "book_close.mp3",    "volume": 0.6,  "pitchJitter": 0.04, "group": "books" },
+    "page_flip":     { "variants": ["page_flip_1.mp3", "page_flip_2.mp3", "page_flip_3.mp3"], "volume": 0.55, "pitchJitter": 0.06, "group": "books" },
+
+    "mouse_click":   { "file": "mouse_click.mp3",   "volume": 0.45, "pitchJitter": 0.05, "group": "monitor" },
+    "window_open":   { "file": "window_open.mp3",   "volume": 0.3,  "pitchJitter": 0.05, "group": "monitor" },
+    "email_sent":    { "file": "email_sent.mp3",    "volume": 0.5,  "pitchJitter": 0,    "group": "monitor" },
+
+    "pen_scratch":   { "file": "pen_scratch_loop.mp3", "volume": 0.45, "loop": true, "followsSpeed": true, "group": "tablet" },
+    "paper_cover":   { "file": "paper_cover.mp3",   "volume": 0.55, "pitchJitter": 0.05, "group": "tablet" },
+    "reveal_done":   { "file": "reveal_done.mp3",   "volume": 0.45, "pitchJitter": 0,    "group": "tablet" },
+
+    "pin_rustle":    { "file": "pin_rustle.mp3",    "volume": 0.2,  "pitchJitter": 0.1,  "group": "pinboard" },
+    "pin_tap":       { "file": "pin_tap.mp3",       "volume": 0.5,  "pitchJitter": 0.06, "group": "pinboard" },
+
+    "drawer_open":   { "file": "drawer_open.mp3",   "volume": 0.4,  "pitchJitter": 0.06, "group": "drawers" },
+    "drawer_close":  { "file": "drawer_close.mp3",  "volume": 0.4,  "pitchJitter": 0.06, "group": "drawers" },
+    "cabinet_open":  { "file": "cabinet_open.mp3",  "volume": 0.2,  "pitchJitter": 0.08, "group": "drawers" },
+    "cabinet_close": { "file": "cabinet_close.mp3", "volume": 0.2,  "pitchJitter": 0.08, "group": "drawers" },
+
+    "lamp_on":       { "file": "lamp_on.mp3",       "volume": 0.6,  "pitchJitter": 0.03, "group": "lamp" },
+    "lamp_off":      { "file": "lamp_off.mp3",      "volume": 0.6,  "pitchJitter": 0.03, "group": "lamp" },
+
+    "switch_on":     { "file": "switch_on.mp3",     "volume": 0.7,  "pitchJitter": 0.03, "group": "switch" },
+    "switch_off":    { "file": "switch_off.mp3",    "volume": 0.7,  "pitchJitter": 0.03, "group": "switch" },
+
+    "amb_day":       { "file": "amb_day_loop.mp3",        "volume": 0.5, "loop": true, "group": "ambience" },
+    "amb_night":     { "file": "amb_night_loop.mp3", "volume": 0.6, "loop": true, "group": "ambience" }
+  }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chun Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/desktop.css" />
+  <link rel="stylesheet" href="css/popup.css" />
+  <!-- Thư viện nạp từ CDN, không cần cài đặt -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+      "howler": "https://cdn.jsdelivr.net/npm/howler@2.2.4/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Thanh trên: logo trái, menu phải -->
+  <header class="topbar">
+    <div class="brand">
+      <a class="logo" href="#" data-nav="home">Chun Studio</a>
+    </div>
+    <nav class="menu">
+      <a href="#" data-nav="service">Service</a>
+      <a href="#" data-nav="portfolio">Portfolio</a>
+      <a href="#" data-nav="contact">Contact</a>
+    </nav>
+  </header>
+
+  <button class="btn nb-btn" data-nav="notebook" aria-label="Open notebook">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6"/><path d="M9 13h6"/></svg>Notebook
+  </button>
+  <button class="btn back-btn" data-nav="home" hidden>← Back</button>
+  <button class="btn fx-btn" id="fx-btn" title="Lens effects">FX: low</button>
+  <!-- Nút bật/tắt nhạc (cùng nhạc với radio trên bàn) -->
+  <button class="btn music-btn" id="music-btn" aria-pressed="false" aria-label="Music on / off" title="Music">
+    <svg class="ico-note" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span>Music: off</span>
+  </button>
+  <!-- Nút bật/tắt âm thanh tương tác + tiếng nền (chim / mưa) -->
+  <button class="btn sound-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on / off" title="Sound">
+    <svg class="ico-sound" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg>
+  </button>
+  <!-- Nút ngày / đêm (góc phải dưới) – công tắc trên tường cũng bấm được -->
+  <button class="mood-toggle" id="mood-toggle" role="switch" aria-checked="false" aria-label="Day / Night" title="Day / Night">
+    <span class="mood-knob">
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </span>
+  </button>
+
+  <div class="loader" id="loader">
+    <div class="loader-name">Chun Studio</div>
+    <div class="loader-bar"><span id="loader-fill"></span></div>
+  </div>
+
+  <div class="hint" id="hint"></div>
+
+  <script type="module" src="js/main.js?v=3"></script>
+</body>
+</html>

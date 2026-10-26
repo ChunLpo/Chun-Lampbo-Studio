@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop Screen Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  /* Ảnh tạm: thay bằng tranh thật của Chun */
+  :root { --art: url('../web/textures/content/tablet_art.png'); --art2: url('../refs/MOOD/midjourney_example/Stylized_3D_miniature_artists_desk_diorama_hero_scene_for_a_f_c312406f-9a28-4bdb-afb2-36f529b0fea3_0.png'); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Montserrat, sans-serif; background: #2a2622; color: #f3ead9; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px; }
+  header h1 { font-size: 16px; margin: 0 16px 0 0; }
+  button.pill { font: 600 13px Montserrat; border: 1px solid #6b5f50; background: #3a332c; color: #f3ead9; padding: 7px 14px; border-radius: 99px; cursor: pointer; }
+  button.pill.on { background: #f0b46a; color: #2a2622; border-color: #f0b46a; }
+  .hint { padding: 0 16px 10px; font-size: 13px; color: #c9bba5; max-width: 1100px; }
+  .stage { display: flex; gap: 24px; padding: 0 16px 32px; flex-wrap: wrap; align-items: flex-start; }
+  .monitor { background: #1b1b1d; padding: 14px; border-radius: 10px; box-shadow: 0 20px 60px #0008; }
+  .big { width: min(1100px, calc(100vw - 32px)); }
+  .small { width: 300px; }
+  .small .screen { pointer-events: none; }
+  .label { font-size: 12px; color: #a99a85; margin-top: 6px; }
+
+  /* Màn hình: luôn 16:9, nội dung thiết kế ở 1920x1080 rồi scale */
+  .screen { position: relative; aspect-ratio: 16/9; overflow: hidden; container-type: inline-size; background: #000; }
+  .desk { position: absolute; inset: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .wall { position: absolute; inset: 0; background: var(--art) center/cover; }
+  .night .wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#1c2340cc, #2b1d2acc); mix-blend-mode: multiply; }
+  .night .desk { filter: sepia(.18) saturate(.9); }  /* như Night Shift: ấm, dịu */
+
+  .win { position: absolute; display: none; box-shadow: 0 18px 50px #0007; }
+  .win.open { display: block; }
+  .thumb { background-image: var(--art); background-position: center; background-size: cover; background-repeat: no-repeat; border-radius: 6px; cursor: pointer; }
+  .thumb:nth-child(2n) { background-image: var(--art2); }
+  .thumb:nth-child(3n) { background-position: 25% 70%; background-size: 280% auto; }
+
+  /* ---------- A: Studio Apps ---------- */
+  .A .menubar { position: absolute; top: 0; left: 0; right: 0; height: 44px; background: #f6efe2cc; backdrop-filter: blur(12px); display: flex; align-items: center; gap: 28px; padding: 0 24px; color: #3b3027; font: 600 20px Montserrat; }
+  .A.night .menubar { background: #1e1b22cc; color: #eadfcd; }
+  .A .menubar .r { margin-left: auto; font-weight: 400; }
+  .A .dock { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 22px; padding: 16px 22px; background: #f6efe299; backdrop-filter: blur(14px); border-radius: 28px; }
+  .A.night .dock { background: #1e1b2299; }
+  .A .app { width: 104px; height: 104px; border-radius: 24px; display: grid; place-items: center; font: 700 36px Montserrat; color: #fff; cursor: pointer; transition: transform .15s; position: relative; }
+  .A .app:hover { transform: translateY(-14px) scale(1.08); }
+  .A .app span { position: absolute; bottom: -34px; font: 600 16px Montserrat; color: #3b3027; opacity: 0; white-space: nowrap; }
+  .A.night .app span { color: #eadfcd; }
+  .A .app:hover span { opacity: 1; }
+  .A .win { left: 230px; top: 110px; width: 1460px; height: 760px; background: #2b2a30; border-radius: 14px; overflow: hidden; }
+  .A .bar { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 18px; font: 600 18px Montserrat; color: #fff; }
+  .A .bar i { width: 16px; height: 16px; border-radius: 50%; background: #ff6b5e; display: inline-block; cursor: pointer; }
+  .A .bar i + i { background: #f6c04f; } .A .bar i + i + i { background: #5bc65a; }
+  .A .body { display: grid; grid-template-columns: 1fr 320px; gap: 16px; padding: 16px; height: calc(100% - 48px); }
+  .A .canvas { background: var(--art) center/cover; border-radius: 6px; }
+  .A .layers { display: flex; flex-direction: column; gap: 10px; }
+  .A .layers div { height: 78px; border-radius: 6px; background: #3b3a42; color: #ddd; font: 500 17px Montserrat; padding: 12px; display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .A .layers div b { width: 70px; height: 54px; border-radius: 4px; background: var(--art) center/cover; }
+  .A .layers div.sel { outline: 3px solid #31a8ff; }
+
+  /* ---------- B: Retro OS ấm ---------- */
+  .B .icons { position: absolute; top: 40px; left: 40px; display: grid; grid-template-rows: repeat(4, 170px); grid-auto-flow: column; gap: 10px 30px; }
+  .B .ico { width: 150px; text-align: center; cursor: pointer; font: 600 19px Montserrat; color: #fff; text-shadow: 0 2px 4px #000c; }
+  .B .ico .g { width: 96px; height: 80px; margin: 0 auto 10px; position: relative; }
+  .B .folder .g { background: #f2c56b; border: 4px solid #3a2a18; border-radius: 4px 10px 6px 6px; box-shadow: 4px 4px 0 #3a2a18; }
+  .B .folder .g::before { content: ''; position: absolute; top: -18px; left: -4px; width: 44px; height: 18px; background: #e7b052; border: 4px solid #3a2a18; border-bottom: 0; border-radius: 6px 6px 0 0; }
+  .B .file .g { width: 72px; background: #fffaf0; border: 4px solid #3a2a18; box-shadow: 4px 4px 0 #3a2a18; }
+  .B .file .g::after { content: 'txt'; position: absolute; bottom: 6px; left: 0; right: 0; font: 700 16px monospace; color: #3a2a18; text-shadow: none; }
+  .B .file.mail .g::after { content: '@'; font-size: 30px; }
+  .B .ico:hover .g { filter: brightness(1.15); }
+  .B .ico:hover b { background: #1d4f91; }
+  .B .ico b { padding: 2px 6px; font-weight: 600; }
+  .B .win { background: #efe6d4; border: 4px solid #3a2a18; box-shadow: 8px 8px 0 #3a2a18a0; color: #3a2a18; }
+  .B.night .win { background: #2c2733; color: #eadfcd; border-color: #0d0b10; }
+  .B .bar { height: 44px; background: repeating-linear-gradient(#c8553d 0 4px, #efe6d4 4px 8px); display: flex; align-items: center; padding: 0 10px; border-bottom: 4px solid #3a2a18; }
+  .B.night .bar { background: repeating-linear-gradient(#6a5acd 0 4px, #2c2733 4px 8px); border-color: #0d0b10; }
+  .B .bar span { background: inherit; background: #efe6d4; padding: 2px 14px; margin: 0 auto; font: 700 20px Montserrat; }
+  .B.night .bar span { background: #2c2733; }
+  .B .bar i { width: 26px; height: 26px; border: 3px solid currentColor; background: #efe6d4; cursor: pointer; }
+  .B.night .bar i { background: #2c2733; }
+  .B .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 22px; }
+  .B .grid .thumb { aspect-ratio: 4/3; border: 3px solid #3a2a18; border-radius: 0; }
+  .B .task { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #efe6d4; border-top: 4px solid #3a2a18; display: flex; align-items: center; gap: 14px; padding: 0 12px; font: 700 20px Montserrat; color: #3a2a18; }
+  .B.night .task { background: #2c2733; color: #eadfcd; border-color: #0d0b10; }
+  .B .task .start { border: 3px solid currentColor; padding: 6px 16px; box-shadow: 3px 3px 0 currentColor; }
+  .B .task .r { margin-left: auto; font-weight: 600; }
+
+  /* ---------- C: Sketchbook ---------- */
+  .C .notes { position: absolute; right: 60px; top: 70px; display: grid; grid-template-columns: repeat(2, 200px); gap: 34px; }
+  .C .note { height: 170px; padding: 18px; font: 32px 'Patrick Hand', cursive; color: #3b3027; cursor: pointer; box-shadow: 0 10px 22px #0005; transition: transform .2s; position: relative; }
+  .C .note::before { content: ''; position: absolute; top: -14px; left: 60px; width: 80px; height: 28px; background: #ffffff8c; transform: rotate(-4deg); }
+  .C .note:nth-child(1) { background: #ffd98a; transform: rotate(-3deg); }
+  .C .note:nth-child(2) { background: #f6b7a3; transform: rotate(2deg); }
+  .C .note:nth-child(3) { background: #b9d8a8; transform: rotate(1.5deg); }
+  .C .note:nth-child(4) { background: #a9c7e8; transform: rotate(-2deg); }
+  .C .note:nth-child(5) { background: #f2e6d0; transform: rotate(-1deg); }
+  .C .note:nth-child(6) { background: #d7c2ef; transform: rotate(3deg); }
+  .C .note:hover { transform: rotate(0) scale(1.06); z-index: 2; }
+  .C .note small { display: block; font: 20px 'Patrick Hand'; opacity: .7; margin-top: 8px; }
+  .C .sig { position: absolute; left: 60px; bottom: 50px; font: 64px 'Patrick Hand'; color: #fff; text-shadow: 0 3px 10px #0008; }
+  .C .win { left: 140px; top: 90px; width: 1200px; height: 860px; background: #fbf3e3; border-radius: 18px; padding: 50px 60px; color: #3b3027; transform: rotate(-.6deg);
+            background-image: linear-gradient(#e7dcc6 1px, transparent 1px), linear-gradient(90deg, #e7dcc6 1px, transparent 1px); background-size: 40px 40px; }
+  .C.night .win { background-color: #2f2a33; color: #eadfcd; background-image: linear-gradient(#3d3742 1px, transparent 1px), linear-gradient(90deg, #3d3742 1px, transparent 1px); }
+  .C .win h2 { font: 56px 'Patrick Hand'; margin: 0 0 20px; }
+  .C .win .x { position: absolute; right: -24px; top: 40px; background: #e86a5a; color: #fff; font: 40px 'Patrick Hand'; padding: 6px 22px; border-radius: 0 12px 12px 0; cursor: pointer; }
+  .C .tabs { position: absolute; right: -24px; top: 130px; display: flex; flex-direction: column; gap: 10px; }
+  .C .tabs b { background: #8fbf7a; color: #fff; font: 32px 'Patrick Hand'; padding: 14px 20px; border-radius: 0 12px 12px 0; }
+  .C .tabs b:nth-child(2) { background: #7fa9d6; } .C .tabs b:nth-child(3) { background: #c99be0; }
+  .C .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .C .grid .thumb { aspect-ratio: 1; border: 10px solid #fff; box-shadow: 0 6px 14px #0003; }
+  .C .grid .thumb:nth-child(odd) { transform: rotate(-2deg); } .C .grid .thumb:nth-child(even) { transform: rotate(1.5deg); }
+
+  /* Xem ảnh lớn (dùng chung) */
+  .viewer { position: absolute; inset: 0; background: #000c; display: none; place-items: center; z-index: 9; cursor: zoom-out; }
+  .viewer.open { display: grid; }
+  .viewer div { width: 1300px; height: 860px; background: var(--art) center/contain no-repeat; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Màn hình desktop – mockup</h1>
+  <button class="pill on" data-dir="A">A · Studio Apps</button>
+  <button class="pill" data-dir="B">B · Retro OS ấm</button>
+  <button class="pill" data-dir="C">C · Sketchbook</button>
+  <span style="width:16px"></span>
+  <button class="pill on" data-mood="day">Ngày</button>
+  <button class="pill" data-mood="night">Đêm</button>
+</header>
+<p class="hint">Bấm thử icon/thư mục/giấy note để mở cửa sổ; bấm ảnh để xem lớn. Ô nhỏ bên phải = cỡ màn hình khi nhìn từ camera chính (để kiểm tra ảnh phát sáng trong Blender còn đọc được không). Tranh hiện tại là ảnh tạm.</p>
+<div class="stage">
+  <div class="monitor big"><div class="screen" id="big"></div></div>
+  <div><div class="monitor small"><div class="screen" id="small"></div></div><div class="label">Cỡ thật trong phòng (≈ 300 px)</div></div>
+</div>
+
+<template id="tA">
+  <div class="desk A">
+    <div class="wall"></div>
+    <div class="menubar"><b>Chun Studio</b><span>Work</span><span>About</span><span>Contact</span><span class="r">Fri 17:40</span></div>
+    <div class="win" data-w="ps"><div class="bar" style="background:#1d2b3a"><i data-close></i><i></i><i></i>&nbsp; Photoshop — Key Art.psd</div>
+      <div class="body"><div class="canvas thumb"></div><div class="layers"><div class="sel"><b></b>Final paint</div><div><b></b>Lighting pass</div><div><b></b>Sketch</div><div><b></b>Thumbnail</div></div></div></div>
+    <div class="win" data-w="bl"><div class="bar" style="background:#3a2a1d"><i data-close></i><i></i><i></i>&nbsp; Blender — Render</div>
+      <div class="body"><div class="canvas thumb" style="background-image:var(--art2)"></div><div class="layers"><div class="sel"><b></b>Render</div><div><b></b>Clay</div><div><b></b>Wireframe</div></div></div></div>
+    <div class="win" data-w="cr"><div class="bar" style="background:#e9e3d7;color:#333"><i data-close></i><i></i><i></i>&nbsp; chun.studio/contact</div>
+      <div style="padding:60px 80px;color:#eee;font:600 46px Montserrat">Let's work together<p style="font:400 24px Montserrat;color:#bbb">Splash art · Key art · Card illustration · Concept art</p>
+      <div style="margin-top:40px;width:640px;height:70px;background:#eee;border-radius:10px;color:#888;font:400 24px Montserrat;padding:20px">your@email.com</div></div></div>
+    <div class="dock">
+      <div class="app" data-open="ps" style="background:#001e36;color:#31a8ff">Ps<span>Portfolio</span></div>
+      <div class="app" data-open="bl" style="background:#ea7600">Bl<span>3D / Process</span></div>
+      <div class="app" data-open="cr" style="background:#fff;color:#4285f4">Cr<span>Contact</span></div>
+      <div class="app" data-open="ps" style="background:#f3c58a;color:#3b3027">Sv<span>Services</span></div>
+    </div>
+  </div>
+</template>
+
+<template id="tB">
+  <div class="desk B">
+    <div class="wall"></div>
+    <div class="icons">
+      <div class="ico folder" data-open="f"><div class="g"></div><b>Splash Art</b></div>
+      <div class="ico folder" data-open="f"><div class="g"></div><b>Key Art</b></div>
+      <div class="ico folder" data-open="f"><div class="g"></div><b>Cards</b></div>
+      <div class="ico folder" data-open="f"><div class="g"></div><b>Concept</b></div>
+      <div class="ico file" data-open="f"><div class="g"></div><b>About.txt</b></div>
+      <div class="ico file mail" data-open="f"><div class="g"></div><b>Contact</b></div>
+    </div>
+    <div class="win" data-w="f" style="left:420px;top:120px;width:1180px;height:600px">
+      <div class="bar"><i data-close></i><span>Key Art — 8 items</span></div>
+      <div class="grid"><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div></div>
+    </div>
+    <div class="task"><span class="start">✿ Chun</span><span>Key Art</span><span class="r">5:40 PM</span></div>
+  </div>
+</template>
+
+<template id="tC">
+  <div class="desk C">
+    <div class="wall"></div>
+    <div class="sig">Chun Studio ✎</div>
+    <div class="notes">
+      <div class="note" data-open="n">Splash Art<small>6 pieces</small></div>
+      <div class="note" data-open="n">Key Art<small>4 pieces</small></div>
+      <div class="note" data-open="n">Cards<small>12 pieces</small></div>
+      <div class="note" data-open="n">Concept<small>sketches</small></div>
+      <div class="note" data-open="n">About me<small>hi! ♡</small></div>
+      <div class="note" data-open="n">Say hello<small>contact</small></div>
+    </div>
+    <div class="win" data-w="n">
+      <div class="x" data-close>✕</div>
+      <div class="tabs"><b>1</b><b>2</b><b>3</b></div>
+      <h2>Key Art</h2>
+      <div class="grid"><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div><div class="thumb"></div></div>
+    </div>
+  </div>
+</template>
+
+<script>
+  let dir = 'A', mood = 'day';
+  const fit = (scr) => { const d = scr.querySelector('.desk'); if (d) d.style.transform = `scale(${scr.clientWidth / 1920})`; };
+  function render() {
+    for (const id of ['big', 'small']) {
+      const scr = document.getElementById(id);
+      scr.innerHTML = '';
+      scr.appendChild(document.getElementById('t' + dir).content.cloneNode(true));
+      const desk = scr.querySelector('.desk');
+      desk.classList.toggle('night', mood === 'night');
+      const v = document.createElement('div'); v.className = 'viewer'; v.innerHTML = '<div></div>'; desk.appendChild(v);
+      fit(scr);
+    }
+  }
+  document.getElementById('big').addEventListener('click', (e) => {
+    const desk = e.currentTarget.querySelector('.desk');
+    const viewer = desk.querySelector('.viewer');
+    if (e.target.closest('.viewer')) { viewer.classList.remove('open'); return; }
+    if (e.target.closest('[data-close]')) { e.target.closest('.win').classList.remove('open'); return; }
+    const op = e.target.closest('[data-open]');
+    if (op) { desk.querySelectorAll('.win').forEach(w => w.classList.toggle('open', w.dataset.w === op.dataset.open)); return; }
+    const th = e.target.closest('.thumb');
+    if (th) { viewer.firstChild.style.backgroundImage = getComputedStyle(th).backgroundImage; viewer.classList.add('open'); }
+  });
+  document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => { dir = b.dataset.dir; document.querySelectorAll('[data-dir]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  document.querySelectorAll('[data-mood]').forEach(b => b.onclick = () => { mood = b.dataset.mood; document.querySelectorAll('[data-mood]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+  addEventListener('resize', () => ['big', 'small'].forEach(id => fit(document.getElementById(id))));
+  render();
+</script>
+</body>
+</html>

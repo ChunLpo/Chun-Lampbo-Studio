@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "C:\\Users\\Admin\\.local\\bin\\uv.exe",
+      "args": [
+        "run",
+        "--python", "3.12",
+        "--with", "mcp<2",
+        "scripts/blender_lab_bridge.py"
+      ],
+      "env": {
+        "UV_PYTHON_INSTALL_DIR": "C:\\Users\\Admin\\.uv\\python",
+        "UV_TOOL_DIR": "C:\\Users\\Admin\\.uv\\tools"
+      }
+    }
+  }
+}

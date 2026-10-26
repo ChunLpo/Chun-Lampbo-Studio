@@ -1,0 +1,18 @@
+# Thư mục nặng nằm ở thư mục cloud (3Dwebsite_cloud), ở đây chỉ là lối tắt – scripts/link_cloud.ps1
+/blend
+/refs
+/renders
+/cloud_path.txt
+*.blend
+*.blend1
+
+# tạo lại được từ web/ bằng scripts/18_make_deploy.ps1
+/deploy/
+
+# rác của máy / công cụ
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store
+.claude/settings.local.json
