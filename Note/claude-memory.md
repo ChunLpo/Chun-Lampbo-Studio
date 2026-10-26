@@ -63,6 +63,10 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Audit + kế hoạch: `docs/00_audit_va_ke_hoach.md`. Chun kéo ảnh vào `00_inbox/`.
 - KHÔNG tự đăng/gửi/tương tác; mọi bài cần Chun duyệt. Ngân sách ≤ 1.000.000 VND/tháng.
 - Buffer: org "My organization" (Free: 3 kênh, 10 bài hẹn giờ), chưa nối kênh (2026-10-26).
+- Notion (đã nối 2026-10-27): hub "Chun Studio OS — Command Center" (id 405f16be3dd681fda050e3b7efe1c100)
+  = nơi duyệt chính, đọc trước khi làm. Có trang "Client Positioning & ICP v1": kênh chính LinkedIn + ArtStation,
+  khách: studio indie/AA fantasy + publisher nhỏ/vừa. Mỗi bảng có cột trùng EN/VN ("X" và "X 1") → đang điền cả hai, chờ Chun quyết gộp.
+  Thêm mục mới ở trạng thái Draft/Needs Owner Review, không bao giờ Approved.
 - Kho video vẽ: `D:\Recording Art` + `E:\Recording` (~398 GB, 98 mp4; D: gần đầy). Artwork: `F:\CHUN\1. ARTWORK`.
 
 ## Công cụ / máy
