@@ -11,7 +11,10 @@ from urllib.parse import parse_qs, urlparse
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 5173
 root = sys.argv[2] if len(sys.argv) > 2 else "web"
-SNAP_DIR = os.path.join("renders", "web")
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_memo = os.path.join(_ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else _ROOT
+SNAP_DIR = os.path.join(CLOUD, "renders", "web")
 
 
 class NoCache(http.server.SimpleHTTPRequestHandler):

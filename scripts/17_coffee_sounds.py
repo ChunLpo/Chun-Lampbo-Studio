@@ -11,6 +11,8 @@ import wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
 FF = r"H:\setup\Live2D Cubism 5.3\tools\ffmpeg\ffmpeg.exe"
 OUT = os.path.join(ROOT, "web", "sounds")
 SR = 44100
@@ -64,7 +66,7 @@ subprocess.run([FF, "-hide_banner", "-loglevel", "error", "-y", "-i", tmp, "-cod
 os.remove(tmp)
 
 # rót đầy: 1.4 s nước chảy, bỏ âm cao chói (nghe như rót vào cốc sứ), vào/ra êm
-tap = os.path.join(ROOT, "refs", "SFX", "oga_various-sfx_laleksic", "tap_water.wav")
+tap = os.path.join(CLOUD, "refs", "SFX", "oga_various-sfx_laleksic", "tap_water.wav")
 subprocess.run([FF, "-hide_banner", "-loglevel", "error", "-y", "-ss", "0.4", "-t", "1.4", "-i", tap, "-ac", "1",
                 "-af", "lowpass=f=2600,highpass=f=180,afade=t=in:d=0.12,afade=t=out:st=1.0:d=0.4",
                 "-codec:a", "libmp3lame", "-q:a", "4", os.path.join(OUT, "coffee_pour.mp3")], check=True)

@@ -13,7 +13,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "blend", "Chun_desk_v006c.blend")
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
+OUT = os.path.join(CLOUD, "blend", "Chun_desk_v006c.blend")
 IPAD_MOVE = Vector((0.25, 0.0, 0.0))    # Blender: x sang phải (tránh chậu xương rồng sau lưng)
 GAP = 0.002
 

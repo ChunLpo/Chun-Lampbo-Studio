@@ -22,10 +22,12 @@ ap.add_argument("--only", default="")
 args = ap.parse_args(argv)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from denoise_util import denoise_exr  # noqa: E402
 
-BAKE_DIR = os.path.join(ROOT, "blend", "bake")
+BAKE_DIR = os.path.join(CLOUD, "blend", "bake")
 WEB_DIR = os.path.join(ROOT, "web", "textures", "bake")
 # ánh sáng đèn mềm -> độ phân giải thấp là đủ; mặt bàn cao hơn để mép vũng sáng không nhoè
 RES = {"shell": 1024, "props": 1024, "decor": 2048, "desk": 2048, "movable": 1024, "glossy": 1024}  # decor (giấy ghim...) nhiều mảnh nhỏ -> 2048

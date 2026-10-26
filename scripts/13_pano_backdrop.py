@@ -16,9 +16,11 @@ import bpy
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PANO = os.path.join(ROOT, "refs", "Window", "Day", "pano", "pano_day.webp")
-VIEW = os.path.join(ROOT, "refs", "Window", "Day", "pano", "default_view.webp")
-PARAMS = os.path.join(ROOT, "refs", "Window", "Day", "pano", "match.json")
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
+PANO = os.path.join(CLOUD, "refs", "Window", "Day", "pano", "pano_day.webp")
+VIEW = os.path.join(CLOUD, "refs", "Window", "Day", "pano", "default_view.webp")
+PARAMS = os.path.join(CLOUD, "refs", "Window", "Day", "pano", "match.json")
 OUT_W, OUT_H = 4096, 2184
 GLASS = (1947, 770, 2924, 1440)   # ô kính ở góc nhìn chính (px trên ảnh nền) – scripts/make_window_grid.ps1
 
@@ -32,7 +34,7 @@ opt = {"search": "--search" in args, "mood": "day", "skirt_night": "--skirt-nigh
 for i, a in enumerate(args):
     if a in ("--yaw", "--pitch", "--hfov"): opt[a[2:]] = float(args[i + 1])
     if a == "--mood": opt["mood"] = args[i + 1]
-    if a == "--pano": PANO = os.path.join(ROOT, args[i + 1])            # vd refs/Window/Chun_Day.webp
+    if a == "--pano": PANO = os.path.join(CLOUD, args[i + 1])            # vd refs/Window/Chun_Day.webp
     if a == "--aspect": opt["aspect"] = float(args[i + 1])            # tỉ lệ khung nhìn (Camera.001 = 16/9)
     if a == "--preview": opt["preview"] = os.path.join(ROOT, args[i + 1])
 
@@ -169,7 +171,7 @@ if opt["search"]:
     cmp_img = np.concatenate([downsample(view, 600, int(600 * vh / vw)), persp(pano, yaw, pitch, hfov, 600, int(600 * vh / vw))], axis=1).astype(np.float32)
     out = bpy.data.images.new("cmp", cmp_img.shape[1], cmp_img.shape[0])
     rgba = np.concatenate([cmp_img[::-1], np.ones(cmp_img.shape[:2] + (1,), np.float32)], axis=2)
-    out.pixels.foreach_set(rgba.ravel()); out.filepath_raw = os.path.join(ROOT, "refs", "Window", "Day", "pano", "match_check.png"); out.file_format = "PNG"; out.save()
+    out.pixels.foreach_set(rgba.ravel()); out.filepath_raw = os.path.join(CLOUD, "refs", "Window", "Day", "pano", "match_check.png"); out.file_format = "PNG"; out.save()
     sys.exit(0)
 
 # ---------------- dựng ảnh nền ----------------
@@ -203,7 +205,7 @@ print("[13] built backdrop", out_img.shape, "yaw/pitch/hfov", [round(math.degree
 mood = opt["mood"]
 for path, fmt in [(os.path.join(ROOT, "web", "textures", "bake", f"backdrop_{mood}.jpg"), "JPEG"),
                   (os.path.join(ROOT, "web", "textures", "bake", f"backdrop_{mood}.png"), "PNG"),
-                  (os.path.join(ROOT, "blend", "bake", f"backdrop_{mood}.png"), "PNG")]:
+                  (os.path.join(CLOUD, "blend", "bake", f"backdrop_{mood}.png"), "PNG")]:
     save(out_img, path, fmt)
 
 # tấm phụ lớn phía sau: cùng phép chiếu panorama -> nối liền với tấm chính

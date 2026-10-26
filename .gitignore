@@ -1,4 +1,4 @@
-# Thư mục nặng nằm ở thư mục cloud (3Dwebsite_cloud), ở đây chỉ là lối tắt – scripts/link_cloud.ps1
+# Tài nguyên nặng nằm ở thư mục OneDrive 3Dwebsite_cloud (cloud_path.txt – scripts/link_cloud.ps1); chặn lỡ chép vào đây
 /blend
 /refs
 /renders

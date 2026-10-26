@@ -17,6 +17,8 @@ import sys
 import bpy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 opt = {"scale": 1.0, "modes": "day,night", "save": True}
 for i, a in enumerate(args):
@@ -331,7 +333,7 @@ try:
 except Exception as e:
     print("[12] eevee settings:", e)
 
-out_dir = os.path.join(ROOT, "renders", "window_view")
+out_dir = os.path.join(CLOUD, "renders", "window_view")
 os.makedirs(out_dir, exist_ok=True)
 for mode in [m for m in opt["modes"].split(",") if m]:
     setup(mode)
@@ -342,6 +344,6 @@ for mode in [m for m in opt["modes"].split(",") if m]:
 
 setup("day")
 if opt["save"]:
-    path = os.path.join(ROOT, "blend", "window_view_blockout.blend")
+    path = os.path.join(CLOUD, "blend", "window_view_blockout.blend")
     bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
     print("[12] saved", path)

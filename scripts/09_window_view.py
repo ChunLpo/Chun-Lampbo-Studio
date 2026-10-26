@@ -15,6 +15,8 @@ import bpy
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
 OUT_W, OUT_H = 2048, 1092
 PLANE_X = (-11.25, 11.25)
 PLANE_Y = (-2.0, 10.0)
@@ -85,12 +87,12 @@ def save(arr, path, fmt):
 
 
 for mood, folder in (("day", "Day"), ("night", "Night")):
-    files = sorted(glob.glob(os.path.join(ROOT, "refs", "Window", folder, "*.png")))
+    files = sorted(glob.glob(os.path.join(CLOUD, "refs", "Window", folder, "*.png")))
     src_path = next((f for f in files if f.endswith(f"_{pick[mood]}.png")), files[0])
     src = load(src_path)
     # web: 4096 JPG (ảnh nét qua cửa, file nhẹ); blend/bake: 2048 PNG như cũ cho pipeline bake
     OUT_W, OUT_H = 4096, 2184
     save(compose(src, GAIN[mood]), os.path.join(ROOT, "web/textures/bake", f"backdrop_{mood}.jpg"), "JPEG")
     OUT_W, OUT_H = 2048, 1092
-    save(compose(src, GAIN[mood]), os.path.join(ROOT, "blend/bake", f"backdrop_{mood}.png"), "PNG")
+    save(compose(src, GAIN[mood]), os.path.join(CLOUD, "blend/bake", f"backdrop_{mood}.png"), "PNG")
     print("[09]", mood, "<-", os.path.basename(src_path))

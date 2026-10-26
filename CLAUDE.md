@@ -20,11 +20,11 @@ Bước hiện tại: chỉnh ánh sáng/mood scene Blender cho "tỏa hơn, ấ
 ## 2 thư mục (làm trên 2 máy)
 
 * **Code (GitHub `ChunLpo/Chun-Lampbo-Studio`)**: thư mục này – `web/`, `scripts/`, `Note/`, `CLAUDE.md`, `.claude/launch.json`, `.mcp.json`.
-* **Cloud (thư mục `3Dwebsite_cloud`, Chun tự đồng bộ)**: `blend/`, `refs/`, `renders/`, `window_view.blend`, các `.blend1`.
-* Trong thư mục code, `blend/ refs/ renders/` là **lối tắt (junction)** trỏ sang thư mục cloud → script giữ đường dẫn cũ. Máy mới / đổi chỗ cloud: `powershell -ExecutionPolicy Bypass -File scripts/link_cloud.ps1 -Cloud "<đường dẫn 3Dwebsite_cloud>"` (nhớ trong `cloud_path.txt`, git bỏ qua).
-* `window_view.blend` nằm ở gốc thư mục cloud (không có lối tắt): chạy script 14 với đường dẫn cloud.
-* `deploy/` (bản kéo thả lên Cloudflare Pages) tạo lại bằng `scripts/18_make_deploy.ps1`, không đưa lên git.
-* Xoá lối tắt: chỉ dùng `cmd /c rmdir <tên>` (KHÔNG Remove-Item -Recurse – sẽ xoá luôn dữ liệu cloud).
+* **Tài nguyên (OneDrive)**: `H:\OneDrive - Alchemist Studio\Chun_______________\Personal Branding\3Dwebsite_cloud` – `blend/`, `refs/`, `renders/`, `assets/`, `backups/`, `Chun_desk.blend` (gốc, KHÔNG ghi đè), `window_view.blend`, các `.blend1`. Từ giờ mọi tài nguyên lưu ở đây.
+* Thư mục code KHÔNG chứa `blend/ refs/ renders/`. Đường dẫn thư mục tài nguyên nằm trong `cloud_path.txt` (git bỏ qua); script đọc biến `CLOUD` từ file này. Máy mới / đổi chỗ: `powershell -ExecutionPolicy Bypass -File scripts/link_cloud.ps1 -Cloud "<đường dẫn 3Dwebsite_cloud>"`.
+* Chạy Blender: truyền đường dẫn đầy đủ trong thư mục tài nguyên, vd `blender -b "<CLOUD>\blend\Chun_desk_v008_final.blend" -P scripts/xx.py`. Ảnh chụp dev (`?dev`, `shot()`) lưu vào `<CLOUD>\renders\web`.
+* `deploy/` (bản kéo thả lên Cloudflare Pages) tạo lại bằng `scripts/18_make_deploy.ps1` khi cần, không đưa lên git.
+* Git: dùng `C:\ProgramData\Admin\GitHubDesktop\app-3.6.9\resources\app\git\cmd\git.exe` (máy không có git trong PATH).
 
 ## Hiện trạng render (ảnh Chun gửi)
 

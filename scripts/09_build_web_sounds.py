@@ -14,7 +14,9 @@ import aud
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SFX = os.path.join(ROOT, "refs", "SFX")
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
+SFX = os.path.join(CLOUD, "refs", "SFX")
 OUT = os.path.join(ROOT, "web", "sounds")
 os.makedirs(OUT, exist_ok=True)
 

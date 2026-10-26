@@ -1,4 +1,4 @@
-# Lưới phối cảnh cho tranh ngoài cửa sổ (window_backdrop) – đúng góc nhìn camera chính trên web.
+﻿# Lưới phối cảnh cho tranh ngoài cửa sổ (window_backdrop) – đúng góc nhìn camera chính trên web.
 # Chạy:  powershell -ExecutionPolicy Bypass -File scripts/make_window_grid.ps1
 # Ra:    refs/window_view/window_grid.png      (lưới trên nền trong suốt – đặt làm layer trên cùng khi vẽ)
 #        refs/window_view/window_grid_ref.png  (lưới chồng lên ảnh nền đêm hiện tại – để tham khảo)
@@ -6,7 +6,9 @@
 
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
-$out = Join-Path $root 'refs\window_view'
+$memo = Join-Path $root 'cloud_path.txt'   # thư mục tài nguyên (OneDrive) – scripts/link_cloud.ps1
+$cloud = if (Test-Path $memo) { (Get-Content $memo -Raw).Trim() } else { $root }
+$out = Join-Path $cloud 'refs\window_view'
 New-Item -ItemType Directory -Force $out | Out-Null
 
 # ---- số đo (px trên ảnh 4096 x 2184; 1 đơn vị cảnh = 182 px tại mặt phẳng ảnh) ----

@@ -21,14 +21,16 @@ ap.add_argument("--out", required=True)
 args = ap.parse_args(argv)
 OUT = os.path.abspath(args.out)
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_memo = os.path.join(PROJ, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else PROJ
 TEX = os.path.join(os.path.dirname(OUT), "textures")
 
 D = bpy.data
 D.use_autopack = False
 
 # tranh tạm: ảnh ref Midjourney + vài ref mood (thay bằng tranh của Chun)
-ART = sorted(glob.glob(os.path.join(PROJ, "refs", "MOOD", "midjourney_example", "*.png")))
-ART += [os.path.join(PROJ, "refs", "MOOD", n) for n in
+ART = sorted(glob.glob(os.path.join(CLOUD, "refs", "MOOD", "midjourney_example", "*.png")))
+ART += [os.path.join(CLOUD, "refs", "MOOD", n) for n in
         ("13d5cfdd5e10a4a9314f665195592922.jpg", "dc8b7a1f45d35919e47587c2dfe47575.jpg",
          "930e7d429af309e49b6a4c5105847efb.jpg")]
 ART = [a for a in ART if os.path.exists(a)]

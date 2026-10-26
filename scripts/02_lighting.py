@@ -26,11 +26,15 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import moods  # noqa: E402
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
+
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", required=True)
 ap.add_argument("--mood", default="golden")
-ap.add_argument("--screen-image", default="refs/MOOD/midjourney_example/"
+ap.add_argument("--screen-image", default=CLOUD + "/refs/MOOD/midjourney_example/"
                 "Stylized_3D_miniature_artists_desk_diorama_hero_scene_for_a_f_76617cc6-7891-4e7b-98b7-233e018eeec9_1.png")
 args = ap.parse_args(argv)
 

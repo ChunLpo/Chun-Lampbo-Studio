@@ -5,6 +5,8 @@
 # Chạy: powershell -File scripts/16_content_images.ps1
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path $PSScriptRoot -Parent
+$memo = Join-Path $root 'cloud_path.txt'   # thư mục tài nguyên (OneDrive) – scripts/link_cloud.ps1
+$cloud = if (Test-Path $memo) { (Get-Content $memo -Raw).Trim() } else { $root }
 $jpg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | ? MimeType -eq 'image/jpeg'
 $ep = New-Object System.Drawing.Imaging.EncoderParameters 1
 $ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 86L
@@ -23,7 +25,7 @@ function Save($src, $w, $h, $out, $sx = 0, $sy = 0, $sw = $src.Width, $sh = $src
 }
 
 $wd = Join-Path $root 'web\textures\content\wacom'; New-Item -ItemType Directory -Force $wd | Out-Null
-Get-ChildItem (Join-Path $root 'refs\wacom') -Filter '* final.png' | % {
+Get-ChildItem (Join-Path $cloud 'refs\wacom') -Filter '* final.png' | % {
   $name = $_.BaseName -replace ' final$', ''
   $fin = [System.Drawing.Image]::FromFile($_.FullName)
   $W = [Math]::Min(1600, $fin.Width); $H = [int][Math]::Round($W * $fin.Height / $fin.Width)
@@ -41,7 +43,7 @@ Get-ChildItem (Join-Path $root 'refs\wacom') -Filter '* final.png' | % {
 }
 
 $id = Join-Path $root 'web\textures\content\ipad'; New-Item -ItemType Directory -Force $id | Out-Null
-Get-ChildItem (Join-Path $root 'refs\Ipad') -File | ? Extension -match '\.(jpe?g|png|webp)$' | % {
+Get-ChildItem (Join-Path $cloud 'refs\Ipad') -File | ? Extension -match '\.(jpe?g|png|webp)$' | % {
   $im = [System.Drawing.Image]::FromFile($_.FullName)
   $k = [Math]::Min([double]1, 1600.0 /[Math]::Max($im.Width, $im.Height))
   Save $im ([int]($im.Width * $k)) ([int]($im.Height * $k)) (Join-Path $id "$(Slug $_.BaseName).jpg")

@@ -29,7 +29,9 @@ STREET_W = opt("--street", 25.0)            # công suất đèn đường (nh�
 WINDOW_ON = opt("--windows-on", 0.55)       # tỉ lệ cửa sổ sáng đèn
 WINDOW_EM = opt("--window-em", 2.2)         # độ sáng kính cửa sổ
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW = os.path.join(ROOT, "refs", "Window", "render")
+_memo = os.path.join(ROOT, "cloud_path.txt")   # thư mục tài nguyên (OneDrive: blend, refs, renders) – scripts/link_cloud.ps1
+CLOUD = open(_memo, encoding="utf-8-sig").read().strip() if os.path.exists(_memo) else ROOT
+RAW = os.path.join(CLOUD, "refs", "Window", "render")
 WEB = os.path.join(ROOT, "web", "textures", "window")
 os.makedirs(RAW, exist_ok=True); os.makedirs(WEB, exist_ok=True)
 

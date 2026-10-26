@@ -1,35 +1,28 @@
-﻿# Nối thư mục code (GitHub) với thư mục nặng trên cloud (blend, refs, renders).
-# Tạo lối tắt (junction) blend/ refs/ renders/ trong thư mục code -> trỏ sang thư mục cloud,
-# nên mọi script vẫn dùng đường dẫn cũ. Git bỏ qua các lối tắt này (.gitignore).
+﻿# Cho thư mục code (GitHub) biết thư mục tài nguyên nằm ở đâu (blend, refs, renders – trên OneDrive).
+# Ghi đường dẫn vào cloud_path.txt (git bỏ qua); mọi script đọc file này để tìm refs/ blend/ renders/.
+# Đồng thời gỡ các lối tắt (junction) blend/ refs/ renders/ cũ nếu còn – chỉ gỡ lối tắt, KHÔNG đụng dữ liệu.
 #
-# Máy mới / đổi chỗ thư mục cloud:
-#   powershell -ExecutionPolicy Bypass -File scripts/link_cloud.ps1 -Cloud "D:\duong\dan\3Dwebsite_cloud"
-# Lần sau trên cùng máy (nhớ đường dẫn trong cloud_path.txt):
-#   powershell -ExecutionPolicy Bypass -File scripts/link_cloud.ps1
+# Máy mới / đổi chỗ thư mục tài nguyên:
+#   powershell -ExecutionPolicy Bypass -File scripts/link_cloud.ps1 -Cloud "H:\OneDrive - ...\3Dwebsite_cloud"
 param([string]$Cloud)
 $root = Split-Path $PSScriptRoot -Parent
 $memo = Join-Path $root 'cloud_path.txt'
 if (-not $Cloud) {
   if (Test-Path $memo) { $Cloud = (Get-Content $memo -Raw).Trim() }
-  else { throw 'Can duong dan thu muc cloud: -Cloud "D:\...\3Dwebsite_cloud"' }
+  else { throw 'Can duong dan thu muc tai nguyen: -Cloud "...\3Dwebsite_cloud"' }
 }
-if (-not (Test-Path $Cloud)) { throw "Khong thay thu muc cloud: $Cloud" }
+if (-not (Test-Path $Cloud)) { throw "Khong thay thu muc: $Cloud" }
 $Cloud = (Resolve-Path $Cloud).Path
 Set-Content -Path $memo -Value $Cloud -Encoding UTF8
+"cloud_path.txt -> $Cloud"
 
 foreach ($n in 'blend', 'refs', 'renders') {
   $link = Join-Path $root $n
-  $target = Join-Path $Cloud $n
-  if (-not (Test-Path $target)) { New-Item -ItemType Directory -Force $target | Out-Null }
   $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
-  if ($item) {
-    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-      cmd /c rmdir "$link" | Out-Null          # chỉ xoá lối tắt cũ, KHÔNG đụng dữ liệu
-    } else {
-      Write-Warning "$n la thu muc that (khong phai loi tat) - bo qua, hay chuyen no sang thu muc cloud truoc"
-      continue
-    }
+  if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    cmd /c rmdir "$link" | Out-Null          # chỉ xoá lối tắt
+    "go loi tat $n"
+  } elseif ($item) {
+    Write-Warning "$n trong thu muc code la thu muc that - khong xoa, hay chuyen sang thu muc tai nguyen"
   }
-  New-Item -ItemType Junction -Path $link -Target $target | Out-Null
-  "$n -> $target"
 }
