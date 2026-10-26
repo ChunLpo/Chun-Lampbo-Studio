@@ -56,6 +56,15 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Howler giới hạn âm lượng 1.0 (master sfx 0.7 → volume > ~1.4 không to thêm; muốn to hơn thì tăng trong file).
   Cà phê: coffee_sip (tự tạo) + coffee_pour (tap_water) – scripts/17_coffee_sounds.py. About me lật tờ = page_flip.
 
+## Marketing / MXH (từ 2026-10-26)
+
+- Thư mục gốc: `H:\OneDrive - Alchemist Studio\Chun_______________\Personal Branding\Marketing`.
+  Guide line của Chun: `Guide line/# PROJECT CHUN STUDIO — AI-ASSISTED.txt` (đọc trước khi làm marketing).
+  Audit + kế hoạch: `docs/00_audit_va_ke_hoach.md`. Chun kéo ảnh vào `00_inbox/`.
+- KHÔNG tự đăng/gửi/tương tác; mọi bài cần Chun duyệt. Ngân sách ≤ 1.000.000 VND/tháng.
+- Buffer: org "My organization" (Free: 3 kênh, 10 bài hẹn giờ), chưa nối kênh (2026-10-26).
+- Kho video vẽ: `D:\Recording Art` + `E:\Recording` (~398 GB, 98 mp4; D: gần đầy). Artwork: `F:\CHUN\1. ARTWORK`.
+
 ## Công cụ / máy
 
 - Blender 5.2: `H:\setup\blender 5.2\blender.exe` (`-b -P script -- args`). Python thường KHÔNG có numpy → chạy script numpy bằng Blender.
