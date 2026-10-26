@@ -69,6 +69,10 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Thêm mục mới ở trạng thái Draft/Needs Owner Review, không bao giờ Approved.
 - Kho video vẽ: `D:\Recording Art` + `E:\Recording` (~398 GB, 98 mp4; D: gần đầy). Artwork: `F:\CHUN\1. ARTWORK`.
   Chun muốn: làm content từ clip rồi XOÁ để giải phóng (luôn hỏi lại trước khi xoá).
+- **Quyền đăng:** thư mục artwork nào Chun KHÔNG ghi chú NDA = đã được đăng công khai, dùng được (2026-10-27).
+  Điêu Thuyền Nhật Nguyệt = splash Garena Liên Quân VN (`F:\CHUN\1. ARTWORK\2025\2025_working\AOV\dieuthuyen`);
+  ảnh xuất ở `Marketing\exports\dieuthuyen\`, bài D1/D2/D4/D6 trên Notion "Quy trình Nội dung" chờ duyệt.
+- Xuất ảnh bằng ffmpeg: ảnh xám + màu lẫn nhau → thêm `format=yuvj444p` (nếu không lưới tile bị reset).
 - **Không cài/lưu gì vào ổ C** (Chun dặn 2026-10-27). File nặng + công cụ ở `G:\ChunStudioOps_media`
   (ffmpeg 7.1 có NVENC ở `tools\ffmpeg`, contact sheet ở `contact_sheets\<dự án>`).
 - Quét video: `Marketing\video_pipeline\scripts\video_scan.py <thư mục> --project <tên>` (Python uv 3.12, chạy `-I`)
