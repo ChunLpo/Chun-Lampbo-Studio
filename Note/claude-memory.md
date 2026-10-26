@@ -39,6 +39,9 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   `WINDOW_VIEW.enabled=false`. Hơi mờ vì pano chỉ rộng 1920 – muốn nét hơn cần pano ~6000–8000.
 - Không dùng nữa: script 14 render từ `<CLOUD>\window_view.blend` (Camera.001 hfov 39.6°, pitch -2.21°)
   + shader `makeWindowView` (vẫn còn trong code, tắt).
+- Mưa trên kính (2026-10-26): web/js/rain.js tự viết theo cảm giác Shadertoy "Raindrops on glass" (DdKyR1 –
+  tác giả cấm copy/sửa nên KHÔNG chép code). Kính đọng hơi nước nhòe ảnh nền, giọt = thấu kính lộn ngược, giọt lăn có vệt.
+  Kính lùi ra sau khung (RAIN.glassShift). Chỉnh: RAIN trong config.js (amount, fog, refract).
 - room.js cắt mái/sàn/tường ở z -1.52 (`CLIP_OUTSIDE`); tấm nền phụ `BACKDROP_SKIRT` để không lộ mép.
 
 ## Nội dung + âm thanh (2026-10-25/26)

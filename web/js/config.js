@@ -48,6 +48,7 @@ export const CAMERA = {
   // hộp an toàn trong phòng: xoay xa thì máy quay tự tiến vào để không ra ngoài tường/trần/sàn
   bounds: { min: [-7.3, 0.5, -50], max: [9.4, 7.6, 50] },
   focusFill: 0.62,      // khi zoom vào vật: vật chiếm ~62% khung hình
+  screenFill: 0.98,     // Wacom / iPad: màn hình gần kín khung hình (1 = chạm mép)
   focusMin: 1.2,        // gần nhất (đơn vị cảnh)
   flatTilt: 0.35,
   // mở trang: máy quay trôi từ xa vào góc mặc định
@@ -408,10 +409,12 @@ export const ATMOS = {
 
 // Mưa ngoài cửa sổ (chỉ mood đêm)
 export const RAIN = {
-  intensity: 0.85,          // độ rõ tổng
-  streaks: 0,               // mưa rơi phía ngoài: tắt (sau dùng video mưa cartoon)
-  drops: 0.5,             // giọt đọng / trượt trên kính
-  color: [0.78, 0.84, 1.0], // hơi xanh lạnh
+  intensity: 1.0,           // độ rõ tổng (1 = kính phủ hẳn, 0 = không thấy)
+  amount: 1.0,              // số lượng giọt (0.5 = thưa, 1.5 = dày)
+  fog: 2.6,                 // độ nhòe của kính đọng hơi nước (0 = trong, 5 = rất nhòe)
+  refract: 0.09,            // độ bẻ cong ảnh trong giọt (lớn = lộn ngược mạnh hơn)
+  fogTint: [0.75, 0.82, 1.0], // màu hơi nước (hơi xanh lạnh)
+  glassShift: -0.37,        // lùi kính ra sau khung cửa sổ (m)
 };
 
 // Hiệu ứng rê chuột vui nhộn (tên vật trong GLB). rise: nhô lên; tilt: nghiêng; sway: đung đưa
