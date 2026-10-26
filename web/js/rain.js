@@ -33,12 +33,12 @@ export function createRain(room) {
       uMin: { value: new THREE.Vector2(gb.min.x, gb.min.y) }, uSize: { value: new THREE.Vector2(gb.max.x - gb.min.x, gb.max.y - gb.min.y) },
       uBdMin: { value: new THREE.Vector2(bb.min.x, bb.min.y) }, uBdSize: { value: new THREE.Vector2(bb.max.x - bb.min.x, bb.max.y - bb.min.y) },
       uBdZ: { value: bb.min.z },
-      uFog: { value: RAIN.fog }, uRefract: { value: RAIN.refract }, uAmount: { value: RAIN.amount },
+      uFog: { value: RAIN.fog }, uRefract: { value: RAIN.refract }, uAmount: { value: RAIN.amount }, uDrop: { value: RAIN.dropSize },
       uFogTint: { value: new THREE.Color(...RAIN.fogTint) },
     },
     vertexShader: /* glsl */ `varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime, uI, uMix, uDim, uFog, uRefract, uAmount, uBdZ;
+      uniform float uTime, uI, uMix, uDim, uFog, uRefract, uAmount, uBdZ, uDrop;
       uniform sampler2D uDay, uNight;
       uniform vec2 uMin, uSize, uBdMin, uBdSize;
       uniform vec3 uFogTint;
@@ -115,7 +115,7 @@ export function createRain(room) {
       }
 
       void main(){
-        vec2 uv = (vP.xy - uMin) / uSize.y;       // đơn vị đều theo chiều cao kính
+        vec2 uv = (vP.xy - uMin) / uSize.y / uDrop; // đơn vị đều theo chiều cao kính; uDrop nhỏ = giọt nhỏ
         vec3 s1 = beads(uv, 42.0, 1.0, 0.55 * uAmount);
         vec3 s2 = beads(uv, 95.0, 5.0, 0.7 * uAmount);
         vec4 r1 = runners(uv, 9.0, 3.0, 0.6 * uAmount);

@@ -8,6 +8,8 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 
 ## Cách làm việc với Chun (góp ý của Chun – ưu tiên hơn CLAUDE.md)
 
+- **Nhánh mèo (thử nghiệm)** `claude/frosty-thompson-8f0182`: KHÔNG gộp vào main (web chính thức)
+  khi Chun chưa bảo (2026-10-26). Các việc khác vẫn gộp main + push như thường.
 - **Không gửi ảnh chụp/ảnh duyệt** sau mỗi thay đổi, chỉ gửi khi Chun hỏi (từ 2026-10-25).
   Vẫn tự chụp để kiểm tra (`?dev` + `shot()`), rồi báo ngắn bằng chữ.
 - **Sửa thẳng file final** `<CLOUD>\blend\Chun_desk_v008_final.blend`, KHÔNG tạo v009, v010…

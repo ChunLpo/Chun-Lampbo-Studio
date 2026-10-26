@@ -411,6 +411,7 @@ export const ATMOS = {
 export const RAIN = {
   intensity: 1.0,           // độ rõ tổng (1 = kính phủ hẳn, 0 = không thấy)
   amount: 1.0,              // số lượng giọt (0.5 = thưa, 1.5 = dày)
+  dropSize: 0.55,           // cỡ giọt (1 = to như bản đầu, 0.5 = nhỏ một nửa)
   fog: 2.6,                 // độ nhòe của kính đọng hơi nước (0 = trong, 5 = rất nhòe)
   refract: 0.09,            // độ bẻ cong ảnh trong giọt (lớn = lộn ngược mạnh hơn)
   fogTint: [0.75, 0.82, 1.0], // màu hơi nước (hơi xanh lạnh)
