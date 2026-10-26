@@ -82,7 +82,11 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - **Thư mục có "NDA" trong tên = bảo mật mặc định** (Chun 2026-10-27): không xem/crop/đăng/tải lên. Quy tắc: `Marketing\config\rights_rules.md`.
 - Artwork 2025 đã phân loại (A/B/C/NDA): `Marketing\library\artwork_index\artwork_2025.csv`; kế hoạch 2026 nháp trên Notion (trang con của hub).
   Xem tranh rẻ: `Marketing\library\scripts\art_overview.ps1 -List <txt "nhãn|đường dẫn"> -Out <jpg>` (ffmpeg đọc được cả PSD) → xem 1 ảnh lưới thay vì từng ảnh.
-  Chun đang sắp xếp thư mục 2026 → quét khi Chun báo xong.
+- Việc 2026 ở 2 nơi (có trùng): `H:\CHUN Premium---------\Work` (máy nhà) + `OneDrive\...\Chun_______________\Working` (cloud).
+  Đã phân loại: `artwork_2026.csv`. Bỏ qua file 3D. Casual (WordNut, Hungryfoo…) = portfolio phụ riêng. AOV = khách chính (7 splash).
+  Kế hoạch: Notion "Kế hoạch nội dung 2026 — kho 2025 + 2026 (nháp)" (id 405f16be3dd681c4b5d4f485e61dfb06).
+- **Shelby Duck = mascot của Chun Studio, dùng xuyên suốt** (2026-10-27). Vịt chibi kem, mũ nồi xám, ngậm tẩu có khói,
+  áo khoác xanh xám + gile nâu. File: `Personal Branding\Shelby Duck`. Hồ sơ: `Marketing\config\brand_mascot.md`.
 
 ## Công cụ / máy
 
