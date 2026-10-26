@@ -62,7 +62,10 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Chữ chép NGUYÊN VĂN vào `web/js/content.js` (BOOKS, SELECTED_WORKS, WORKS, PINBOARD) – sửa Notion trước rồi chép lại.
 - Ảnh tranh: `scripts/19_portfolio_images.ps1` (danh sách nguồn, bỏ NDA) -> `web/textures/content/works/`. Chun cho dùng tranh casual (Game Art & UI).
 - Loading "The Lamp Breathes": `web/js/loader.js` + CSS `.loader` (CHUN/BO tắt, LAMP sáng rồi tắt cuối).
-- iPad = trình phát video, KHÔNG hiện tên clip. Chun tự dựng clip, thả vào `web/textures/content/ipad/video/`, ghi vào `IPAD.videos`; trống = chiếu tranh như cũ.
+- iPad = trình phát video, KHÔNG hiện tên clip. Clip ở `web/textures/content/ipad/video/`, ghi vào `IPAD.videos`; trống = chiếu tranh như cũ.
+  Clip thử `01_lighthouse.mp4` (~40 s): `scripts/20_ipad_intro_clip.ps1` (Pexels hải đăng + bản quay Điêu Thuyền đã crop + 18 bước Kahlii×Tachi
+  + Trial of 7 + chữ CHUN LAMPBO). File làm việc ở `G:\ChunStudioOps_media\ipad_clip`. Bản quay OBS: canvas hay xoay/zoom –
+  chỉ dùng đoạn canvas đứng yên (Điêu Thuyền 07/02 phút 21:30–29:30, 10/02 phút 40:18–40:32). Chưa có lời đọc (chờ giọng Chun).
 - Bảng ghim = About (5 tờ, `web/js/pinNotes.js`, avatar Shelby Duck). Menu: Selected Works · About · Contact.
 - Chưa làm: hộp About me (card box) còn chữ tạm "Based in …"; năm / vai trò / người cùng làm của từng tranh chờ Chun xác nhận.
 

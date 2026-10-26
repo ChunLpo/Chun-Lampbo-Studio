@@ -235,7 +235,7 @@ export const TABLET = {
 // vd videos: ['textures/content/ipad/video/01_lighthouse.mp4', 'textures/content/ipad/video/02_process.mp4']
 // videos để trống = iPad chiếu tranh (images) như cũ, nút trái / phải để chuyển.
 export const IPAD = {
-  videos: [],
+  videos: ['textures/content/ipad/video/01_lighthouse.mp4'], // bản thử – scripts/20_ipad_intro_clip.ps1
   images: [
     'textures/content/ipad/aov06_preview_copy.jpg',
     'textures/content/ipad/aov07_khaliixtachi_2.jpg',

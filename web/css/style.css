@@ -107,6 +107,9 @@ body.is-night .ico-moon { opacity: 1; }
 .loader.dim .wordmark .w-lamp { opacity: 0; color: #8a5a2a; text-shadow: 0 0 4px rgba(255, 150, 60, 0); }
 .loader-msg { font-size: 13px; letter-spacing: 0.08em; color: rgba(239, 227, 207, 0.6); min-height: 1em; }
 
+/* đang xem video iPad: giấu nút Notebook (nằm đè lên nút play / loa) */
+body.ipad-open .nb-btn { opacity: 0; pointer-events: none; }
+
 /* Sách đang mở: gợi ý lật trang + nút CTA của chương */
 .book-bar { position: fixed; left: 50%; bottom: 14px; transform: translate(-50%, 10px); z-index: 25; display: flex; align-items: center; gap: 16px;
   opacity: 0; transition: opacity .4s, transform .4s; }

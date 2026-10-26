@@ -473,6 +473,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     if (gallery?.active) trueIpad?.set(false);
     scratch?.stop();
     gallery?.stop();
+    document.body.classList.remove('ipad-open');
   }
 
   async function openBooks() {
@@ -520,6 +521,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     if (!await flyTo(pad, { fill: CAMERA.screenFill })) return; // màn hình iPad gần kín khung hình
     gallery?.start();
     trueIpad?.set(true);
+    document.body.classList.add('ipad-open'); // giấu nút Notebook (đè lên nút play / loa của iPad)
     backBtn.hidden = false;
   }
 
