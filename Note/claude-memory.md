@@ -75,6 +75,10 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   → `library/video_index/videos.csv`. ~3 giây/clip, không tốn token.
 - Clip OBS quay toàn màn hình 1280×720, canvas nhỏ + có Discord/YouTube → phải cắt trước khi đăng; ảnh tĩnh lấy từ file gốc.
 - Báo trước Chun khi việc nào tốn nhiều token (vd đọc hàng chục ảnh).
+- **Thư mục có "NDA" trong tên = bảo mật mặc định** (Chun 2026-10-27): không xem/crop/đăng/tải lên. Quy tắc: `Marketing\config\rights_rules.md`.
+- Artwork 2025 đã phân loại (A/B/C/NDA): `Marketing\library\artwork_index\artwork_2025.csv`; kế hoạch 2026 nháp trên Notion (trang con của hub).
+  Xem tranh rẻ: `Marketing\library\scripts\art_overview.ps1 -List <txt "nhãn|đường dẫn"> -Out <jpg>` (ffmpeg đọc được cả PSD) → xem 1 ảnh lưới thay vì từng ảnh.
+  Chun đang sắp xếp thư mục 2026 → quét khi Chun báo xong.
 
 ## Công cụ / máy
 
