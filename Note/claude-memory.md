@@ -59,4 +59,9 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - Git: không có trong PATH → `C:\ProgramData\Admin\GitHubDesktop\app-3.6.9\resources\app\git\cmd\git.exe`
   (push: đặt `GIT_TERMINAL_PROMPT=1`, `GCM_INTERACTIVE=always`). Repo: github.com/ChunLpo/Chun-Lampbo-Studio.
 - Host thử: Cloudflare Pages (Upload assets). Tạo thư mục kéo thả: `scripts/18_make_deploy.ps1` → `deploy/` (git bỏ qua).
+- **Máy 2** (ổ C+D, không có ổ H; kiểm tra 2026-10-26):
+  `<CLOUD>` = `C:\Users\admin\OneDrive - Alchemist Studio\Chun_______________\Personal Branding\3Dwebsite_cloud`.
+  Code ở `D:\3Dwebsite\Chun-Lampbo-Studio`. Blender **5.1.1** `D:\setup\blender\blender.exe` (máy 1 là 5.2 → file lưu ở 5.2 mở bằng 5.1 có thể cảnh báo).
+  Git có trong PATH. KHÔNG có Python thường, uv, ffmpeg → web server dùng Python của Blender (cấu hình `web-may2` trong launch.json).
+  Blender MCP chưa chạy được ở máy này (thiếu uv). Ổ C chỉ còn ~24 GB trống.
 - PowerShell 5: file .ps1 có tiếng Việt phải lưu UTF-8 **có BOM**, nếu không sẽ lỗi cú pháp.

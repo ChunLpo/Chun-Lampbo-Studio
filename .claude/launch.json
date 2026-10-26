@@ -8,6 +8,12 @@
       "port": 5174
     },
     {
+      "name": "web-may2",
+      "runtimeExecutable": "D:\\setup\\blender\\5.1\\python\\bin\\python.exe",
+      "runtimeArgs": ["scripts/dev_server.py", "5174", "web"],
+      "port": 5174
+    },
+    {
       "name": "web-alt",
       "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
       "runtimeArgs": ["scripts/dev_server.py", "5176", "web"],
