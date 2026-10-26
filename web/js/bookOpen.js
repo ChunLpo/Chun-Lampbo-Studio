@@ -13,47 +13,102 @@ import { sfx } from './sound.js';
 
 const SEG = 24;
 
-// trang giấy vẽ bằng canvas (ảnh trang thật nếu có, không thì trang tạm)
-function makePage(project, i, total, side) {
-  const c = Object.assign(document.createElement('canvas'), { width: 700, height: 980 });
+// xuống dòng theo bề rộng; trả về y dòng cuối
+function wrap(g, text, x, y, maxW, lh) {
+  let line = '';
+  for (const w of String(text).split(/\s+/)) {
+    const t = line ? `${line} ${w}` : w;
+    if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); line = w; y += lh; } else line = t;
+  }
+  if (line) g.fillText(line, x, y);
+  return y;
+}
+
+// danh sách trang của 1 cuốn (content.js BOOKS): tiêu đề, mở đầu, các trang tranh, trang cuối (CTA) – luôn chẵn
+function pageList(book) {
+  if (!book) return [];
+  const list = [{ type: 'title' }, { type: 'intro' }, ...(book.pages || []).map((p) => ({ type: 'art', ...p })), { type: 'end' }];
+  if (list.length % 2) list.push({ type: 'blank' });
+  return list;
+}
+
+// trang giấy vẽ bằng canvas
+function makePage(book, i, side) {
+  const P = 700, Q = 980;
+  const c = Object.assign(document.createElement('canvas'), { width: P, height: Q });
   const g = c.getContext('2d');
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  const paper = () => {
-    g.fillStyle = BOOK_OPEN.pageColor; g.fillRect(0, 0, 700, 980);
-  };
+  const ink = '#3b3027', soft = '#7a6a52';
+  const paper = () => { g.fillStyle = BOOK_OPEN.pageColor; g.fillRect(0, 0, P, Q); };
   const gutter = () => { // tối nhẹ phía gáy sách
-    const x0 = side === 'left' ? 700 : 0, x1 = side === 'left' ? 640 : 60;
+    const x0 = side === 'left' ? P : 0, x1 = side === 'left' ? P - 60 : 60;
     const sh = g.createLinearGradient(x0, 0, x1, 0); sh.addColorStop(0, 'rgba(0,0,0,.2)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = sh; g.fillRect(Math.min(x0, x1), 0, 60, 980);
+    g.fillStyle = sh; g.fillRect(Math.min(x0, x1), 0, 60, Q);
   };
-  const num = () => {
-    g.fillStyle = '#7a6a52'; g.font = '600 22px Montserrat, sans-serif'; g.textAlign = 'center';
-    g.fillText(`— ${i + 1} —`, 350, 940);
+  const num = () => { g.fillStyle = soft; g.font = '600 22px Montserrat, sans-serif'; g.textAlign = 'center'; g.fillText(`— ${i + 1} —`, P / 2, 940); };
+  const pg = pageList(book)[i] || { type: 'blank' };
+  const draw = (im) => {
+    paper();
+    g.textAlign = 'center'; g.fillStyle = ink;
+    if (pg.type === 'title') {
+      g.fillStyle = soft; g.font = '700 22px Montserrat, sans-serif';
+      g.fillText(`CHAPTER ${String((book.index ?? 0) + 1).padStart(2, '0')}`, P / 2, 330);
+      g.fillStyle = ink; g.font = '800 58px Montserrat, sans-serif';
+      const y = wrap(g, book.title, P / 2, 420, 560, 66);
+      g.fillStyle = soft; g.font = '500 25px Montserrat, sans-serif';
+      wrap(g, book.subtitle, P / 2, y + 70, 540, 34);
+      g.fillStyle = BOOK_OPEN.coverColors[(book.index ?? 0) % 4]; g.fillRect(P / 2 - 40, y + 120, 80, 4);
+    } else if (pg.type === 'intro') {
+      g.textAlign = 'left'; g.font = '500 30px Montserrat, sans-serif';
+      wrap(g, book.intro, 80, 190, 540, 48);
+      num();
+    } else if (pg.type === 'art') {
+      if (im) { // tranh giữ tỉ lệ trong khung, có viền giấy trắng
+        const bx = 60, by = 90, bw = 580, bh = 680;
+        const k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+        const x = bx + (bw - w) / 2, y = by + (bh - h) / 2;
+        g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 14; g.shadowOffsetY = 4;
+        g.fillRect(x - 10, y - 10, w + 20, h + 20);
+        g.shadowColor = 'transparent'; g.drawImage(im, x, y, w, h);
+      }
+      g.fillStyle = ink; g.font = '600 24px Montserrat, sans-serif';
+      wrap(g, pg.caption || '', P / 2, 848, 560, 32);
+      num();
+    } else if (pg.type === 'end') {
+      g.fillStyle = soft; g.font = '600 24px Montserrat, sans-serif'; g.fillText(book.title, P / 2, 420);
+      g.fillStyle = ink; g.font = '800 36px Montserrat, sans-serif';
+      wrap(g, `${book.cta?.label || ''} →`, P / 2, 490, 540, 46);
+      g.fillStyle = soft; g.font = '500 20px Montserrat, sans-serif'; g.fillText('(button below the book)', P / 2, 560);
+      num();
+    }
+    gutter();
+    tex.needsUpdate = true;
   };
-  paper();
-  const src = project?.pages?.[i];
-  if (src) {
-    const im = new Image();
-    im.onload = () => { paper(); g.drawImage(im, 0, 0, 700, 980); gutter(); tex.needsUpdate = true; };
-    im.src = src;
-  } else if (i === 0) {
-    g.fillStyle = '#3b3027'; g.textAlign = 'center';
-    g.font = '800 62px Montserrat, sans-serif'; g.fillText(project?.title || 'Project', 350, 430);
-    g.font = '500 32px Montserrat, sans-serif'; g.fillText(project?.role || '', 350, 490);
-    num();
-  } else {
-    // trang tạm: khung tranh + vài dòng chữ
-    g.fillStyle = '#e4d8bf'; g.fillRect(70, 110, 560, 520);
-    g.fillStyle = '#b9a98a'; g.font = '600 30px Montserrat, sans-serif'; g.textAlign = 'center';
-    g.fillText(`Artwork ${i}`, 350, 380);
-    g.fillStyle = 'rgba(59,48,39,.25)';
-    for (let k = 0; k < 4; k++) g.fillRect(70, 690 + k * 44, k === 3 ? 300 : 560, 14);
-    num();
-  }
-  gutter();
+  draw();
+  if (pg.type === 'art' && pg.image) { const im = new Image(); im.onload = () => draw(im); im.src = pg.image; }
   return tex;
+}
+
+// bìa sách: màu vải + tên chương (không cần ảnh bìa riêng)
+function makeCover(book) {
+  const c = Object.assign(document.createElement('canvas'), { width: 700, height: 980 });
+  const g = c.getContext('2d');
+  g.fillStyle = book?.cover || BOOK_OPEN.coverColors[(book?.index ?? 0) % 4]; g.fillRect(0, 0, 700, 980);
+  const v = g.createRadialGradient(350, 420, 100, 350, 490, 620); v.addColorStop(0, 'rgba(255,255,255,.08)'); v.addColorStop(1, 'rgba(0,0,0,.28)');
+  g.fillStyle = v; g.fillRect(0, 0, 700, 980);
+  g.strokeStyle = 'rgba(244,234,213,.55)'; g.lineWidth = 3; g.strokeRect(46, 46, 608, 888);
+  g.textAlign = 'center'; g.fillStyle = '#f4ead5';
+  g.font = '800 54px Montserrat, sans-serif';
+  const y = wrap(g, book?.title || '', 350, 400, 540, 64);
+  g.font = '500 22px Montserrat, sans-serif'; g.fillStyle = 'rgba(244,234,213,.8)';
+  wrap(g, book?.subtitle || '', 350, y + 60, 520, 30);
+  g.font = '600 18px Montserrat, sans-serif'; g.fillText('CHUN LAMPBO', 350, 880);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
 }
 
 // tấm phẳng chia nhỏ theo chiều ngang (để uốn cong), mép trái ở x = 0 (gáy sách)
@@ -87,8 +142,19 @@ function flipMaterial() {
   });
 }
 
-export function createBookOpen(scene, camera) {
+export function createBookOpen(scene, camera, { onCta = () => {} } = {}) {
   let st = null;
+
+  // thanh dưới sách đang mở: gợi ý lật trang + nút CTA của chương (Notion: dễ quay về bàn hoặc sang Selected Works)
+  const bar = Object.assign(document.createElement('div'), { className: 'book-bar' });
+  function showCta(book) {
+    bar.innerHTML = `<span class="book-tip">Click a page or use ← → to turn</span>${book?.cta ? '<button type="button" class="book-cta"></button>' : ''}`;
+    const b = bar.querySelector('.book-cta');
+    if (b) { b.textContent = `${book.cta.label} →`; b.onclick = (e) => { e.stopPropagation(); onCta(book.cta.go); }; }
+    document.body.appendChild(bar);
+    requestAnimationFrame(() => bar.classList.add('show'));
+  }
+  const hideCta = () => { bar.classList.remove('show'); bar.remove(); };
 
   // nền tối phía sau sách (cả ngày lẫn đêm): bật từ lúc sách vừa nhấc lên lơ lửng, tắt khi đặt lại kệ
   const dim = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
@@ -126,13 +192,13 @@ export function createBookOpen(scene, camera) {
     const center = new THREE.Box3().setFromObject(book).getCenter(new THREE.Vector3());
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
 
-    const total = project?.pages?.length || BOOK_OPEN.pages;
-    const pages = Array.from({ length: total }, (_, i) => makePage(project, i, total, i % 2 ? 'right' : 'left'));
-    const blank = makePage(null, -2, total, 'right'); // (không dùng tới khi đủ trang)
+    const total = pageList(project).length || BOOK_OPEN.pages;
+    const pages = Array.from({ length: total }, (_, i) => makePage(project, i, i % 2 ? 'right' : 'left'));
+    const blank = makePage(null, -2, 'right'); // (không dùng tới khi đủ trang)
 
     const cream = new THREE.MeshBasicMaterial({ color: BOOK_OPEN.pageColor, side: THREE.DoubleSide });
-    const coverOut = new THREE.MeshBasicMaterial({ color: new THREE.Color(BOOK_OPEN.coverColors[(project?.index ?? 0) % BOOK_OPEN.coverColors.length]) });
-    if (project?.cover) new THREE.TextureLoader().load(project.cover, (t) => { t.colorSpace = THREE.SRGBColorSpace; coverOut.map = t; coverOut.color.set(0xffffff); coverOut.needsUpdate = true; }, undefined, () => {});
+    const coverOut = new THREE.MeshBasicMaterial({ map: makeCover(project) });
+    showCta(project);
     const leftMat = new THREE.MeshBasicMaterial({ map: pages[0] });
     const rightMat = new THREE.MeshBasicMaterial({ map: pages[1] || blank });
 
@@ -257,6 +323,7 @@ export function createBookOpen(scene, camera) {
     if (!st) return Promise.resolve();
     const s = st;
     st = null;
+    hideCta();
     removeEventListener('keydown', onKey);
     removeEventListener('wheel', onWheel);
     s.g.quaternion.copy(s.q0);

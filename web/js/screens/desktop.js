@@ -4,6 +4,7 @@
 // Nội dung (thể loại, tranh, quá trình, link) sửa trong config.js -> DESKTOP.
 import * as THREE from 'three';
 import { DESKTOP } from '../config.js';
+import { BRAND, SELECTED_WORKS, WORKS } from '../content.js';
 import { progress } from '../progress.js';
 import { notebookHTML, esc } from './notebook.js';
 import { sfx } from '../sound.js';
@@ -25,7 +26,7 @@ const WIN_COLOR = {
 
 export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
   const root = Object.assign(document.createElement('div'), { className: 'dk' });
-  const S = { win: null, cat: null, art: 0, proj: 0, psOff: new Set(), stage: null, nb: false, nbTab: 'milestones',
+  const S = { win: null, cat: null, art: 0, step: 0, proj: 0, psOff: new Set(), stage: null, nb: false, nbTab: 'milestones',
     form: { email: '', sending: false, sent: false, error: '' } };
   let active = false;
 
@@ -73,12 +74,12 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
     snapSoon(60);
   }
 
-  // ---- dữ liệu ----
-  const cats = DESKTOP.categories.map((c) => ({ ...c, items: DESKTOP.artworks.filter((a) => a.category === c.name) }))
-    .filter((c) => c.items.length);
-  const catOf = (name) => cats.find((c) => c.name === name) || cats[0];
+  // ---- dữ liệu: Selected Works = 4 thư mục (content.js, theo Notion). Thư mục chưa đủ tranh thì ẩn ----
+  const cats = SELECTED_WORKS.categories.map((c) => ({ ...c, items: WORKS.filter((a) => a.category === c.id) }))
+    .filter((c) => c.items.length >= SELECTED_WORKS.minItems);
+  const catOf = (id) => cats.find((c) => c.id === id) || cats[0];
   const proj = () => DESKTOP.process[S.proj] || DESKTOP.process[0];
-  const tag = (name) => { const c = catOf(name); return `<span class="dk-tag" style="background:${c.color}">${esc(name)}</span>`; };
+  const tag = (id) => { const c = catOf(id); return `<span class="dk-tag" style="background:${c.color}">${esc(c.name)}</span>`; };
   const realEmail = /\S+@\S+\.\S+/.test(DESKTOP.email || '');
 
   // ---- khung cửa sổ ----
@@ -97,32 +98,41 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
 
   const WIN = {
     works() {
-      const n = DESKTOP.artworks.length;
       return frame('works', 'Selected Works', `<div class="dk-body dk-pad">
-        <div class="dk-h"><h2>Selected Works</h2><span>${cats.length} folders · ${n} artworks</span></div>
-        <div class="dk-cats">${cats.map((c) => `<button type="button" class="dk-cat" data-cat="${esc(c.name)}">
+        <div class="dk-h dk-sw"><h2>${esc(SELECTED_WORKS.heading)}</h2><span>${esc(SELECTED_WORKS.subtitle)}</span></div>
+        <div class="dk-cats">${cats.map((c) => `<button type="button" class="dk-cat" data-cat="${esc(c.id)}">
           <span class="dk-folder"><b style="background:${c.shade}"></b><em style="background:${c.shade};filter:brightness(1.12)"></em>
-            <img src="${esc(c.items[0].image)}" alt=""><u style="background:${c.color};box-shadow:0 7px 0 ${c.shade}"></u></span>
-          <strong>${esc(c.name)}</strong><small>${c.items.length} artwork${c.items.length > 1 ? 's' : ''}</small></button>`).join('')}</div></div>`);
+            <img src="${esc(c.items[0].thumb)}" alt=""><u style="background:${c.color};box-shadow:0 7px 0 ${c.shade}"></u></span>
+          <strong>${esc(c.name)}</strong><small>${c.items.length} work${c.items.length > 1 ? 's' : ''}</small>
+          <p class="dk-catcopy">${esc(c.copy)}</p>
+          <span class="dk-cta" style="background:${c.color};box-shadow:0 4px 0 ${c.shade}">${esc(c.cta)} ${ARROW('r')}</span></button>`).join('')}</div></div>`);
     },
     gallery() {
       const c = catOf(S.cat);
+      // bộ lọc: 4 thư mục luôn hiện ở trên, bấm 1 lần là đổi
+      const filters = `<div class="dk-filters">${cats.map((x) => `<button type="button" class="${x.id === c.id ? 'on' : ''}" data-cat="${esc(x.id)}" style="${x.id === c.id ? `background:${x.color};box-shadow:0 4px 0 ${x.shade}` : ''}">${esc(x.name)}</button>`).join('')}</div>`;
       return frame('gallery', esc(c.name), `<div class="dk-body dk-pad">
-        <div class="dk-crumb"><button type="button" data-go="works">${ARROW('l')} Selected Works</button><span>/</span><b>${esc(c.name)}</b><em>${c.items.length} artworks</em></div>
+        <div class="dk-crumb"><button type="button" data-go="works">${ARROW('l')} Selected Works</button><span>/</span><b>${esc(c.name)}</b><em>${c.items.length} works</em></div>
+        ${filters}
+        <p class="dk-catline">${esc(c.copy)}</p>
         <div class="dk-grid">${c.items.map((a, i) => `<button type="button" class="dk-card" data-art="${i}">
-          <span class="dk-mat"><img src="${esc(a.image)}" alt="${esc(a.title)}"></span><strong>${esc(a.title)}</strong>${tag(a.category)}</button>`).join('')}</div></div>`);
+          <span class="dk-mat"><img src="${esc(a.thumb)}" alt="${esc(a.title)}" loading="lazy"></span><strong>${esc(a.title)}</strong><small class="dk-meta">${esc(a.meta)}</small></button>`).join('')}</div></div>`);
     },
     art() {
       const c = catOf(S.cat);
       const a = c.items[S.art] || c.items[0];
+      const stage = a.process[S.step - 1]?.image || a.image; // S.step 0 = tranh chính, 1.. = ảnh quá trình
+      const strip = a.process.length ? `<div class="dk-label">PROCESS</div><div class="dk-strip">
+          ${[{ thumb: a.thumb, label: 'Final' }, ...a.process].map((p, k) => `<button type="button" class="${k === S.step ? 'on' : ''}" data-pstep="${k}"><img src="${esc(p.thumb)}" alt=""><span>${esc(p.label)}</span></button>`).join('')}</div>` : '';
       return frame('art', esc(a.title), `<div class="dk-split">
-        <div class="dk-stage dk-dark"><img src="${esc(a.image)}" alt="${esc(a.title)}"></div>
+        <div class="dk-stage dk-dark"><img src="${esc(stage)}" alt="${esc(a.title)}"></div>
         <div class="dk-side">
           <div class="dk-path">Selected Works / ${esc(c.name)}</div>
           <h2>${esc(a.title)}</h2>${tag(a.category)}
-          ${a.caption ? `<p>${esc(a.caption)}</p>` : ''}
+          <p>${esc(a.meta)}</p>
+          ${strip}
           <div class="dk-row"><button type="button" class="dk-btn" data-step="-1">${ARROW('l')} Prev</button><button type="button" class="dk-btn" data-step="1">Next ${ARROW('r')}</button></div>
-          <button type="button" class="dk-btn dk-ghost" data-cat="${esc(c.name)}">Back to ${esc(c.name)}</button>
+          <button type="button" class="dk-btn dk-ghost" data-cat="${esc(c.id)}">Back to ${esc(c.name)}</button>
           <div class="dk-count">${S.art + 1} / ${c.items.length}</div>
         </div></div>`);
     },
@@ -149,7 +159,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
     },
     chrome() {
       const bm = DESKTOP.social.map((s) => `<button type="button" class="dk-bm${s.url ? '' : ' soon'}" data-social="${esc(s.name)}" style="background:${s.color};box-shadow:0 4px 0 ${s.shade}" ${s.url ? '' : 'title="Link coming soon"'}><i>${esc(s.mark)}</i>${esc(s.name)}</button>`).join('');
-      return frame('chrome', `<span class="chromelogo" style="width:20px;height:20px"></span><span class="dk-url"><em>chun.studio/</em>hello</span>`, `<div class="dk-body dk-chrome">
+      return frame('chrome', `<span class="chromelogo" style="width:20px;height:20px"></span><span class="dk-url"><em>chunlampbo/</em>hello</span>`, `<div class="dk-body dk-chrome">
         <img class="dk-hero" src="${esc(DESKTOP.wallpaper)}" alt="">
         <div class="dk-contact">
           <div><h2>Let's work together</h2><p>Splash art, key art, card illustration and concept art for games and film.</p>
@@ -201,7 +211,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
     root.classList.toggle('day', !night);
     root.innerHTML = `
       <img class="dk-wall" src="${esc(DESKTOP.wallpaper)}" alt=""><div class="dk-tint"></div>
-      <div class="dk-top"><span class="dk-logo"></span><b>Chun Studio</b><span class="dk-clock">${night ? '☾' : '☀'} ${esc(night ? DESKTOP.clock.night : DESKTOP.clock.day)}</span></div>
+      <div class="dk-top"><span class="dk-logo"></span><b>${esc(BRAND)}</b><span class="dk-clock">${night ? '☾' : '☀'} ${esc(night ? DESKTOP.clock.night : DESKTOP.clock.day)}</span></div>
       <nav class="dk-dock" aria-label="Desktop">
         <button type="button" class="dk-icon" data-go="works"><span class="dk-tile" style="background:#e8b85c;box-shadow:0 8px 0 #b98a33">${FOLDER_SVG(70, 56)}</span>Selected Works</button>
         <button type="button" class="dk-icon" data-go="ps"><span class="dk-tile dk-ps" style="background:#23344a;box-shadow:0 8px 0 #152234">Ps</span>Photoshop</button>
@@ -227,6 +237,18 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
     if (!target) return;
     if (target.startsWith('3d:')) { S.nb = false; return onGo(target); }
     S.nb = false;
+    // 'works:<thư mục>' = mở thẳng thư mục; 'art:<id tranh>' = mở thẳng 1 tranh (dùng từ sách, bảng ghim)
+    if (target.startsWith('works:') || target.startsWith('art:')) {
+      const [kind, id] = target.split(':');
+      const w = kind === 'art' ? WORKS.find((a) => a.id === id) : null;
+      S.cat = w ? w.category : id;
+      S.win = w ? 'art' : 'gallery';
+      S.art = w ? catOf(S.cat).items.indexOf(w) : 0;
+      S.step = 0;
+      sfx.play('window_open');
+      progress.mark('works', w ? 'completed' : undefined);
+      return render();
+    }
     if (S.win !== target) sfx.play('window_open');
     S.win = target;
     if (target === 'works') progress.mark('works');
@@ -245,8 +267,9 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
     if (q('[data-nb]')) { S.nb = !S.nb; return render(); }
     if (q('[data-close]')) { S.win = null; return render(); }
     if ((el = q('[data-cat]'))) { S.cat = el.dataset.cat; S.win = 'gallery'; progress.mark('works'); return render(); }
-    if ((el = q('[data-art]'))) { S.art = +el.dataset.art; S.win = 'art'; progress.mark('works', 'completed'); return render(); }
-    if ((el = q('[data-step]'))) { const n = catOf(S.cat).items.length; S.art = (S.art + +el.dataset.step + n) % n; return render(); }
+    if ((el = q('[data-art]'))) { S.art = +el.dataset.art; S.step = 0; S.win = 'art'; progress.mark('works', 'completed'); return render(); }
+    if ((el = q('[data-pstep]'))) { S.step = +el.dataset.pstep; return render(); }
+    if ((el = q('[data-step]'))) { const n = catOf(S.cat).items.length; S.art = (S.art + +el.dataset.step + n) % n; S.step = 0; return render(); }
     if ((el = q('[data-proj]'))) { S.proj = +el.dataset.proj; S.psOff.clear(); S.stage = null; return render(); }
     if ((el = q('[data-layer]'))) { const n = el.dataset.layer; S.psOff.has(n) ? S.psOff.delete(n) : S.psOff.add(n); progress.mark('process', 'completed'); return render(); }
     if ((el = q('[data-stage]'))) { S.stage = el.dataset.stage; progress.mark('process', 'completed'); return render(); }

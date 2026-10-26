@@ -14,6 +14,7 @@ import { createLampCone } from './lampCone.js';
 import { showWelcome, showCongrats } from './screens/popup.js';
 import { shootModels } from './modelShots.js';
 import { sfx } from './sound.js';
+import { createLoader } from './loader.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -24,14 +25,14 @@ renderer.toneMapping = THREE.AgXToneMapping; // giống view transform AgX trong
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#15131a');
 
-const loader = document.getElementById('loader');
-const fill = document.getElementById('loader-fill');
+// màn chờ "The Lamp Breathes" (loader.js) chạy song song với lúc tải phòng
+const loader = createLoader(document.getElementById('loader'));
 
 let room;
 try {
-  room = await loadRoom(scene, (p) => { fill.style.width = `${Math.round(p * 100)}%`; });
+  room = await loadRoom(scene, () => {});
 } catch (err) {
-  loader.querySelector('.loader-name').textContent = 'Missing models/room.glb';
+  loader.error('Missing models/room.glb');
   console.error('Chưa có models/room.glb – chạy scripts/08_export_web.py trong Blender trước.', err);
   throw err;
 }
@@ -78,8 +79,8 @@ addEventListener('resize', () => {
 });
 
 await env.ready; // đủ ảnh + đã chụp phản chiếu -> mới mở màn (không thấy phòng đen chớp)
+await loader.finish(); // LAMP mờ dần xong -> hiện phòng
 const introDone = new URLSearchParams(location.search).has('dev') ? Promise.resolve() : rig.intro(); // máy quay trôi vào góc mặc định
-loader.classList.add('done');
 setTimeout(() => room.loadLampOff(), 1500); // tải ngầm ảnh "đèn bàn tắt"
 
 // bảng chào 2 bước (WELCOME trong config.js) + bảng chúc mừng khi mở đủ 4 ứng dụng trên máy tính (CONGRATS)

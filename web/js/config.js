@@ -180,7 +180,7 @@ export const BOOK_FLOAT = {
 // Mở sách (bản thử): bấm cuốn sách đang cầm -> bìa lật mở, trang bay theo
 export const BOOK_OPEN = {
   duration: 1.2,            // giây
-  fill: 0.94,               // sách mở gần full màn hình (vừa cả bề ngang lẫn bề cao)
+  fill: 0.86,               // sách mở gần full màn hình (chừa chỗ cho nút CTA của chương ở dưới)
   maxScale: 6,
   flip: 0.75,               // giây lật 1 trang
   pages: 8,                 // số trang tạm khi dự án chưa có ảnh trang (PROJECTS[i].pages = ['textures/...jpg', ...])
@@ -230,8 +230,12 @@ export const TABLET = {
   ],
 };
 
-// iPad: xem tranh, nút trái / phải trên màn hình để chuyển (ảnh từ refs/Ipad – scripts/16_content_images.ps1)
+// iPad: trình phát video "Lighthouse Broadcasts" (Notion) – KHÔNG hiện tên video.
+// Thêm clip: chép file .mp4 (H.264, ~720p, ngắn) vào web/textures/content/ipad/video/ rồi ghi đường dẫn vào videos,
+// vd videos: ['textures/content/ipad/video/01_lighthouse.mp4', 'textures/content/ipad/video/02_process.mp4']
+// videos để trống = iPad chiếu tranh (images) như cũ, nút trái / phải để chuyển.
 export const IPAD = {
+  videos: [],
   images: [
     'textures/content/ipad/aov06_preview_copy.jpg',
     'textures/content/ipad/aov07_khaliixtachi_2.jpg',
@@ -278,13 +282,8 @@ export const OBJECTS = {
   rain: 'window_rain_streaks',
 };
 
-// Nội dung portfolio (thay bằng dự án thật). Mỗi sách = 1 dự án, 4 trang.
-export const PROJECTS = [
-  { title: 'Project One',   role: 'Splash art',        cover: 'textures/content/book_01.jpg' },
-  { title: 'Project Two',   role: 'Key art',           cover: 'textures/content/book_02.jpg' },
-  { title: 'Project Three', role: 'Card illustration', cover: 'textures/content/book_03.jpg' },
-  { title: 'Project Four',  role: 'Concept art',       cover: 'textures/content/book_04.jpg' },
-];
+// 4 cuốn sách = 4 chương (Notion Book 01–04). Chữ + tranh sửa ở js/content.js -> BOOKS
+export { BOOKS as PROJECTS } from './content.js';
 
 // ===== Màn hình desktop trên Dell (theo bản Design "Chun Studio – Desktop & Notebook") =====
 // Ảnh tạm: thay 'textures/content/...' bằng file thật. Link mạng xã hội để '' = chưa có (không bấm được).
@@ -350,7 +349,7 @@ export const MILESTONES = [
   { id: 'process', label: 'Explore a process example', essential: true, go: 'ps' },
   { id: 'about', label: 'Meet the artist', essential: true, go: '3d:about' },
   { id: 'contact', label: 'Say hello', essential: true, go: 'chrome' },
-  { id: 'pinboard', label: 'Read the career pinboard', go: '3d:pinboard' },
+  { id: 'pinboard', label: 'Read the pinboard notes', go: '3d:pinboard' },
   { id: 'book', label: 'Open a project book', go: '3d:books' },
   { id: 'secret', label: 'A studio secret', hidden: true },
 ];
@@ -360,7 +359,7 @@ export const NOTEBOOK_CONTENTS = [
   { label: 'Process', note: 'Photoshop · Blender', go: 'ps' },
   { label: 'Project books', note: 'bookshelf', go: '3d:books' },
   { label: 'About me', note: 'card box', go: '3d:about' },
-  { label: 'Career', note: 'pinboard', go: '3d:pinboard' },
+  { label: 'About', note: 'pinboard', go: '3d:pinboard' },
   { label: 'Gallery', note: 'iPad', go: '3d:ipad' },
   { label: 'Say hello', go: 'chrome' },
 ];
@@ -445,11 +444,12 @@ export const CARD_PEEK = {
 export const NOTEBOOK_NOTES = ['Coffee #3 today. The duck disapproves.', 'Lighting first, details later.'];
 
 // Menu trên cùng -> hành động
+// Menu: Selected Works · About · Contact (Notion Global: luôn có đường tới Selected Works + Contact)
 export const NAV = {
   home: { action: 'home' },
-  service: { action: 'about' },                        // card box (hộp thẻ cạnh màn hình)
+  service: { action: 'about' },                        // card box (hộp thẻ cạnh màn hình) – không còn trên menu
   portfolio: { action: 'monitor', window: 'works' },   // máy tính = nơi xem tác phẩm chính (spec)
-  about: { action: 'about' },                          // (đã bỏ khỏi menu – Service mở card box)
+  about: { action: 'pinboard' },                       // bảng ghim = About (5 tờ ghi chú, Notion "Pinboard — About")
   contact: { action: 'monitor', window: 'chrome' },
   notebook: { action: 'notebook' },                    // nút Notebook cố định (góc dưới trái)
 };

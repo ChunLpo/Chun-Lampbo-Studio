@@ -56,6 +56,16 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Howler giới hạn âm lượng 1.0 (master sfx 0.7 → volume > ~1.4 không to thêm; muốn to hơn thì tăng trong file).
   Cà phê: coffee_sip (tự tạo) + coffee_pour (tap_water) – scripts/17_coffee_sounds.py. About me lật tờ = page_flip.
 
+## Nội dung web theo Notion "Web Content" (2026-10-27)
+
+- Nguồn chuẩn: Notion DB "Web Content" (trong hub Command Center). Tên thương hiệu: **Chun Lampbo** (không dùng "Chun Studio").
+  Chữ chép NGUYÊN VĂN vào `web/js/content.js` (BOOKS, SELECTED_WORKS, WORKS, PINBOARD) – sửa Notion trước rồi chép lại.
+- Ảnh tranh: `scripts/19_portfolio_images.ps1` (danh sách nguồn, bỏ NDA) -> `web/textures/content/works/`. Chun cho dùng tranh casual (Game Art & UI).
+- Loading "The Lamp Breathes": `web/js/loader.js` + CSS `.loader` (CHUN/BO tắt, LAMP sáng rồi tắt cuối).
+- iPad = trình phát video, KHÔNG hiện tên clip. Chun tự dựng clip, thả vào `web/textures/content/ipad/video/`, ghi vào `IPAD.videos`; trống = chiếu tranh như cũ.
+- Bảng ghim = About (5 tờ, `web/js/pinNotes.js`, avatar Shelby Duck). Menu: Selected Works · About · Contact.
+- Chưa làm: hộp About me (card box) còn chữ tạm "Based in …"; năm / vai trò / người cùng làm của từng tranh chờ Chun xác nhận.
+
 ## Marketing / MXH (từ 2026-10-26)
 
 - Thư mục gốc: `H:\OneDrive - Alchemist Studio\Chun_______________\Personal Branding\Marketing`.
