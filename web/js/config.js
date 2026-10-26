@@ -449,3 +449,24 @@ export const NAV = {
   contact: { action: 'monitor', window: 'chrome' },
   notebook: { action: 'notebook' },                    // nút Notebook cố định (góc dưới trái)
 };
+
+// Con mèo (bản tạm – js/cat.js, models/cat.glb từ scripts/19_cat_placeholder.py)
+// Vị trí = toạ độ thế giới (đơn vị cảnh ~ 30 cm). yaw: hướng mặt mèo (0 = sang phải, 3.14 = sang trái)
+export const CAT = {
+  model: 'models/cat.glb',
+  scale: 0.24,                                  // mèo gốc dài ~5.7 -> ~1.4 (≈ 40 cm có đuôi) – vừa lòng ngăn kéo
+  drawer: 'desk_drawer_1',                       // ngăn kéo TRÊN CÙNG: mèo ngủ trong đó lúc đầu
+  inDrawer: { pos: [1.63, 1.87, 0.55], yaw: 0 },   // đáy ngăn ~1.75; tư thế ngủ thấp hơn chân ~0.12
+  chair: { pos: [0.1, 1.47, 0.95], yaw: -2.64 }, // nằm trên mặt ghế, mặt hơi quay ra phía người xem
+  bowl: [1.55, 0, 2.0],                          // bát ăn trên sàn (trước chân bàn)
+  eatGap: 0.5,                                   // mèo đứng cách bát bao xa khi ăn
+  eatTime: 4,                                    // ăn bao lâu (giây)
+  sleepAfter: 25,                                // nằm trên ghế bao lâu không ai chơi thì ngủ (giây)
+  jumpArc: 0.45,                                 // độ cao cú nhảy
+  jumpSpeed: 0.9,                                // tốc độ clip Jump (nhỏ = chậm)
+  stretchSpeed: 0.85,                            // tốc độ vươn vai
+  shadowSize: 1.0,
+  colors: { Grey: [0.035, 0.032, 0.036], White: [0.6, 0.58, 0.55], Pink: [0.7, 0.38, 0.42] },  // màu lông (x ánh sáng phòng)
+  bowlColor: [0.78, 0.36, 0.3],
+  foodColor: [0.58, 0.38, 0.22],
+};

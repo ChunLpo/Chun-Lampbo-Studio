@@ -65,3 +65,15 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Git có trong PATH. KHÔNG có Python thường, uv, ffmpeg → web server dùng Python của Blender (cấu hình `web-may2` trong launch.json).
   Blender MCP chưa chạy được ở máy này (thiếu uv). Ổ C chỉ còn ~24 GB trống.
 - PowerShell 5: file .ps1 có tiếng Việt phải lưu UTF-8 **có BOM**, nếu không sẽ lỗi cú pháp.
+
+## Con mèo (bản tạm, 2026-10-26)
+
+- Mèo TẠM = Quaternius "Animal Pack Vol.2" (CC0) – nguồn `<CLOUD>\assets\cat\Cat_Quaternius.blend` (+ LICENSE.txt).
+  `scripts/19_cat_placeholder.py` thêm clip Sleep/Lie/Jump/Stretch/Eat (giữ Idle/Walking) → `web/models/cat.glb`.
+  Chạy: `blender -b --disable-autoexec "<CLOUD>\assets\cat\Cat_Quaternius.blend" -P scripts/19_cat_placeholder.py [-- --preview <dir>]`.
+- Web: `web/js/cat.js`, thông số `CAT` trong config.js. Mèo ngủ trong ngăn kéo TRÊN CÙNG (desk_drawer_1) →
+  kéo ra: mèo dậy, nhảy lên ghế, nằm. Bấm mèo = vươn vai; nằm lâu = ngủ. Bát ăn trên sàn: bấm = đổ hạt → mèo xuống ăn rồi về ghế.
+  Âm thanh đã gọi sẵn nhưng CHƯA có file: cat_meow, cat_purr, cat_jump, cat_eat, kibble (thêm vào sounds.json).
+- Quyết định: xương Quaternius quá ít (24, không tai/hàm) → mèo thật của Chun dùng rig Cat của Rigify (có sẵn trong Blender).
+  Chun nặn mèo → Claude gắn rig + làm anim thô, GIỮ TÊN CLIP như trên để web không phải sửa. Không có thư viện anim mèo thật miễn phí
+  (Truebones hết miễn phí) → anim cần keyframe tay / tham khảo video.

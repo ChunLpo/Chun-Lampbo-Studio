@@ -1,0 +1,243 @@
+// Con mèo (bản TẠM – mèo lowpoly Quaternius CC0, scripts/19_cat_placeholder.py -> models/cat.glb)
+// Câu chuyện:
+//   1. Mèo cuộn tròn ngủ trong ngăn kéo trên cùng (CAT.drawer).
+//   2. Kéo ngăn kéo ra -> mèo thức dậy, nhảy phóc lên ghế, quay người, nằm.
+//   3. Trên ghế: bấm mèo = vươn vai. Lâu không ai chơi -> ngủ; bấm lại = thức dậy vươn vai.
+//   4. Bấm bát ăn (CAT.bowl) = đổ hạt -> mèo nhảy xuống ăn rồi nhảy lại lên ghế.
+// Clip trong cat.glb (GIỮ TÊN khi thay mèo của Chun): Idle, Walking, Sleep, Lie, Jump, Stretch, Eat
+// Thông số vị trí / tốc độ: CAT trong config.js
+import * as THREE from 'three';
+import gsap from 'gsap';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CAT } from './config.js';
+import { sfx } from './sound.js';
+
+const V = (a) => new THREE.Vector3(...a);
+
+// matcap mềm: sáng phía trên-trái, tối dần ra viền -> mèo lowpoly có khối dù phòng không có đèn thật
+function softMatcap() {
+  const c = Object.assign(document.createElement('canvas'), { width: 128, height: 128 });
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(46, 40, 6, 64, 64, 66);
+  grd.addColorStop(0, '#d9d4cb'); grd.addColorStop(0.5, '#8d8890'); grd.addColorStop(1, '#2e2b33');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// bóng tròn mờ dưới mèo
+function blobShadow() {
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+  grd.addColorStop(0, 'rgba(0,0,0,0.55)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.rotation.x = -Math.PI / 2;
+  m.renderOrder = 2;
+  m.name = 'cat_shadow_fx';
+  return m;
+}
+
+// bát ăn lowpoly tạm (Chun thay bằng model thật sau): thân bát + lớp hạt (ẩn khi bát rỗng)
+function makeBowl(room) {
+  const g = new THREE.Group();
+  g.name = 'CAT_bowl';
+  const pts = [[0, 0], [0.2, 0], [0.24, 0.03], [0.26, 0.13], [0.22, 0.13], [0.2, 0.04], [0, 0.04]].map(([x, y]) => new THREE.Vector2(x, y));
+  const bm = new THREE.MeshBasicMaterial({ color: new THREE.Color(...CAT.bowlColor) });
+  bm.userData.baseColor = bm.color.clone();
+  room.unbaked.push(bm);
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 10), bm));
+  const fm = new THREE.MeshBasicMaterial({ color: new THREE.Color(...CAT.foodColor) });
+  fm.userData.baseColor = fm.color.clone();
+  room.unbaked.push(fm);
+  const food = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.06, 9), fm);
+  food.position.y = 0.08;
+  food.name = 'CAT_bowl_food';
+  food.visible = false;
+  g.add(food);
+  g.position.copy(V(CAT.bowl));
+  return { group: g, food };
+}
+
+export async function createCat({ scene, room }) {
+  let gltf;
+  try { gltf = await new GLTFLoader().loadAsync(CAT.model); } catch (e) { console.warn('Chưa có models/cat.glb (scripts/19_cat_placeholder.py)', e); return null; }
+  const cat = new THREE.Group(); // gốc: đặt ở chân mèo, xoay quanh trục đứng
+  cat.name = 'CAT_root';
+  const model = gltf.scene;
+  model.scale.setScalar(CAT.scale);
+  cat.add(model);
+
+  // vật liệu: matcap + màu nhuộm theo ngày/đêm (mood.js nhân màu cho room.unbaked)
+  const cap = softMatcap();
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const name = o.material.name;
+    const m = new THREE.MeshMatcapMaterial({ matcap: cap, color: new THREE.Color(...(CAT.colors[name] || [0.6, 0.6, 0.6])), flatShading: true });
+    m.userData.baseColor = m.color.clone();
+    room.unbaked.push(m);
+    o.material = m;
+    o.frustumCulled = false; // mesh có xương: hộp bao không theo tư thế -> tránh bị cắt mất
+  });
+
+  const mixer = new THREE.AnimationMixer(model);
+  const acts = {};
+  for (const clip of gltf.animations) acts[clip.name] = mixer.clipAction(clip);
+  const ONCE = ['Jump', 'Stretch'];
+  for (const n of ONCE) if (acts[n]) { acts[n].setLoop(THREE.LoopOnce, 1); acts[n].clampWhenFinished = true; }
+  let current = null;
+  function play(name, fade = 0.35, timeScale = 1) {
+    const a = acts[name];
+    if (!a) return 0;
+    a.reset().setEffectiveTimeScale(timeScale).setEffectiveWeight(1).play();
+    if (current && current !== a) current.crossFadeTo(a, fade, false);
+    current = a;
+    return a.getClip().duration / timeScale;
+  }
+  const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+
+  const shadow = blobShadow();
+  scene.add(shadow);
+  const bowl = makeBowl(room);
+  room.root.add(bowl.group);
+  room.byName[bowl.group.name] = bowl.group;
+  room.byName[cat.name] = cat;
+
+  // vị trí mặt đất dưới mèo (để đặt bóng); nâng lên khi nhảy
+  const ground = { y: 0, lift: 0 };
+  let state = 'drawer'; // drawer | waking | chair | busy | sleep
+  let idleT = 0;
+
+  // ---- 1. ngủ trong ngăn kéo ----
+  const drawer = room.byName[CAT.drawer];
+  function putInDrawer() {
+    cat.position.copy(V(CAT.inDrawer.pos));
+    cat.rotation.set(0, CAT.inDrawer.yaw, 0);
+    if (drawer) drawer.attach(cat); // con của ngăn kéo -> trượt ra theo ngăn kéo
+    ground.y = CAT.inDrawer.pos[1];
+    play('Sleep', 0);
+  }
+  room.root.add(cat);
+  putInDrawer();
+
+  // nhảy theo đường cong tới điểm 'to' (mặt đất), mặt hướng theo 'yaw'
+  async function jumpTo(to, yaw, height = CAT.jumpArc) {
+    const from = cat.getWorldPosition(new THREE.Vector3());
+    room.root.attach(cat);
+    await turnTo(Math.atan2(-(to.z - from.z), to.x - from.x), 0.35);
+    const dur = play('Jump', 0.2, CAT.jumpSpeed);
+    sfx.play('cat_jump');
+    const t0 = (10 / 34) * dur, t1 = (22 / 34) * dur; // khung cất cánh / chạm đất trong clip Jump
+    await wait(t0);
+    const s = { k: 0 }, gy0 = ground.y;
+    await new Promise((res) => gsap.to(s, { k: 1, duration: t1 - t0, ease: 'none', onComplete: res, onUpdate: () => {
+      const p = from.clone().lerp(to, s.k);
+      p.y += Math.sin(s.k * Math.PI) * (height + Math.max(0, to.y - from.y) * 0.5);
+      cat.position.copy(p);
+      ground.y = THREE.MathUtils.lerp(gy0, to.y, s.k); ground.lift = p.y - ground.y;
+    } }));
+    ground.y = to.y; ground.lift = 0;
+    await wait(dur - t1);
+    if (yaw !== undefined) await turnTo(yaw, 0.5);
+  }
+  // xoay mặt (quanh trục đứng) theo đường ngắn nhất
+  function turnTo(yaw, duration) {
+    let d = yaw - cat.rotation.y;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    if (Math.abs(d) < 0.02) return Promise.resolve();
+    play('Walking', 0.2, 0.8);
+    return new Promise((res) => gsap.to(cat.rotation, { y: cat.rotation.y + d, duration, ease: 'power1.inOut', onComplete: () => { play('Idle', 0.25); res(); } }));
+  }
+
+  // ---- 2. kéo ngăn kéo -> lên ghế ----
+  async function onDrawer(o, open) {
+    if (state !== 'drawer' || o !== drawer || !open) return;
+    state = 'waking';
+    await wait(0.55); // chờ ngăn kéo trượt ra
+    sfx.play('cat_meow');
+    play('Idle', 0.9); // thức dậy, đứng lên
+    await wait(1.3);
+    await jumpTo(V(CAT.chair.pos), CAT.chair.yaw);
+    await lieDown();
+  }
+  async function lieDown() {
+    play('Lie', 0.8);
+    sfx.play('cat_purr');
+    state = 'chair';
+    idleT = 0;
+  }
+
+  // ---- 3. bấm mèo ----
+  async function click() {
+    if (state === 'chair' || state === 'sleep') {
+      state = 'busy';
+      play('Idle', 0.45);
+      await wait(0.5);
+      sfx.play('cat_meow');
+      const d = play('Stretch', 0.3, CAT.stretchSpeed);
+      await wait(d - 0.2);
+      play('Idle', 0.4);
+      await wait(0.6);
+      await lieDown();
+    }
+  }
+
+  // ---- 4. cho ăn ----
+  async function feed() {
+    if (bowl.food.visible) return;
+    bowl.food.visible = true;
+    sfx.play('kibble');
+    if (state !== 'chair' && state !== 'sleep') return; // mèo chưa ra / đang bận: hạt chờ sẵn
+    await eat();
+  }
+  async function eat() {
+    state = 'busy';
+    play('Idle', 0.4);
+    await wait(0.5);
+    const b = bowl.group.getWorldPosition(new THREE.Vector3());
+    const dir = cat.getWorldPosition(new THREE.Vector3()).sub(b).setY(0).normalize();
+    const spot = b.clone().addScaledVector(dir, CAT.eatGap).setY(0);
+    await jumpTo(spot, Math.atan2(-(b.z - spot.z), b.x - spot.x));
+    play('Eat', 0.4);
+    sfx.play('cat_eat');
+    await wait(CAT.eatTime);
+    gsap.to(bowl.food.scale, { y: 0.01, duration: 0.4, onComplete: () => { bowl.food.visible = false; bowl.food.scale.y = 1; } });
+    play('Idle', 0.4);
+    await wait(0.6);
+    await jumpTo(V(CAT.chair.pos), CAT.chair.yaw);
+    await lieDown();
+  }
+
+  const tmp = new THREE.Vector3();
+  function update(dt) {
+    mixer.update(dt);
+    cat.getWorldPosition(tmp);
+    shadow.visible = state !== 'drawer' && state !== 'waking';
+    const s = CAT.shadowSize * (1 - Math.min(ground.lift / 2, 0.6));
+    shadow.position.set(tmp.x, ground.y + 0.01, tmp.z);
+    shadow.scale.set(s, s * 0.75, 1);
+    shadow.rotation.z = cat.rotation.y;
+    // nằm trên ghế lâu không ai chơi -> ngủ; có hạt trong bát -> đi ăn
+    if (state === 'chair') {
+      idleT += dt;
+      if (bowl.food.visible) eat();
+      else if (idleT > CAT.sleepAfter) { state = 'sleep'; play('Sleep', 1.5); }
+    }
+  }
+
+  return {
+    root: cat,
+    bowl: bowl.group,
+    onDrawer,
+    holds: (o) => state === 'waking' && o === drawer, // mèo đang trèo ra: chưa cho đóng ngăn kéo
+    click,
+    feed,
+    update,
+    get state() { return state; },
+    get label() { return state === 'sleep' ? 'Wake the cat' : 'Pet the cat'; },
+    get clickable() { return state === 'chair' || state === 'sleep'; },
+  };
+}

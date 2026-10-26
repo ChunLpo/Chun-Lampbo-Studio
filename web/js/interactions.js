@@ -16,7 +16,7 @@ import { createHoverFx } from './hoverFx.js';
 import { createBookOpen } from './bookOpen.js';
 import { sfx } from './sound.js';
 
-export function createInteractions({ room, rig, mood, renderer, scene, shadows, fx }) {
+export function createInteractions({ room, rig, mood, renderer, scene, shadows, fx, cat }) {
   const ray = new THREE.Raycaster();
   ray.layers.enableAll(); // bắn trúng cả sách đang cầm (lớp 1)
   const mouse = new THREE.Vector2();
@@ -67,6 +67,11 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     { names: [OBJECTS.tablet, OBJECTS.tabletRoot], label: 'Reveal artwork', click: () => openTablet() },
     { names: [...OBJECTS.pinboard, OBJECTS.pinboardBoard], label: 'Career', click: () => openPinboard() },
     { names: OBJECTS.drawers, label: 'Drawer', click: toggleDrawer },
+    // mèo (js/cat.js): bấm = vươn vai / đánh thức; bát ăn: bấm = đổ hạt -> mèo nhảy xuống ăn
+    ...(cat ? [
+      { names: ['CAT_root'], label: () => cat.label, click: () => cat.click(), decor: false },
+      { names: ['CAT_bowl'], label: 'Feed the cat', click: () => cat.feed() },
+    ] : []),
     { names: [OBJECTS.cabinetDoor], label: 'Cabinet', click: toggleDoor },
     // cây trên bàn: chỉ đung đưa khi rê chuột (không bấm được, không hiện chữ)
     { names: ['Basil_A002', 'Basil_B002'], label: '', decor: true, click: () => {} },
@@ -509,12 +514,14 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
   }
 
   function toggleDrawer(o) {
+    if (cat?.holds(o)) return;
     const open = !drawerOpen.get(o);
     drawerOpen.set(o, open);
     o.userData.z0 ??= o.position.z;
     // Blender -Y (ra phía trước) = +Z trong glTF
     gsap.to(o.position, { z: o.userData.z0 + (open ? 0.6 : 0), duration: 0.6, ease: 'power2.out' });
     sfx.play(open ? 'drawer_open' : 'drawer_close');
+    cat?.onDrawer(o, open); // ngăn kéo có mèo ngủ bên trong
   }
 
   function toggleDoor(o) {
@@ -553,6 +560,6 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     openIpad,
     openNotebook: () => { if (!notebook.isOpen) sfx.play('book_open'); notebook.open(); },
     radio,
-    update: (dt = 0.016) => { desktop?.update(rig.camera); mug?.update(dt); hoverFx.update(dt); radio.update?.(dt); updateFloat(dt); bookOpen.update(dt, mouse); },
+    update: (dt = 0.016) => { cat?.update(dt); desktop?.update(rig.camera); mug?.update(dt); hoverFx.update(dt); radio.update?.(dt); updateFloat(dt); bookOpen.update(dt, mouse); },
   };
 }
