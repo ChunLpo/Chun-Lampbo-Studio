@@ -463,7 +463,9 @@ export const CAT = {
   drawer: 'desk_drawer_1',                       // ngăn kéo TRÊN CÙNG: mèo ngủ trong đó lúc đầu
   inDrawer: { pos: [1.63, 1.87, 0.55], yaw: 0 },   // đáy ngăn ~1.75; tư thế ngủ thấp hơn chân ~0.12
   chair: { pos: [0.1, 1.47, 0.95], yaw: -2.64 }, // nằm trên mặt ghế, mặt hơi quay ra phía người xem
-  bowl: [1.55, 0, 2.0],                          // bát ăn trên sàn (trước chân bàn)
+  bowl: null,                                    // (bỏ bát ăn – mini game cho ăn từ khay đồ, js/puzzle.js) cũ: [1.55, 0, 2.0]
+  treatTime: 1.1,                                // ăn 1 miếng từ khay bao lâu (giây)
+  partyTime: 7,                                  // ăn mừng bao lâu (giây) – tạm, chờ hoạt ảnh meme
   eatGap: 0.5,                                   // mèo đứng cách bát bao xa khi ăn
   eatTime: 4,                                    // ăn bao lâu (giây)
   sleepAfter: 25,                                // nằm trên ghế bao lâu không ai chơi thì ngủ (giây)
@@ -474,4 +476,21 @@ export const CAT = {
   colors: { Grey: [0.035, 0.032, 0.036], White: [0.6, 0.58, 0.55], Pink: [0.7, 0.38, 0.42] },  // màu lông (x ánh sáng phòng)
   bowlColor: [0.78, 0.36, 0.3],
   foodColor: [0.58, 0.38, 0.22],
+};
+
+// Mini game "Bí ẩn con mèo" (js/puzzle.js) – NHÁNH THỬ NGHIỆM. Toạ độ = thế giới (đơn vị cảnh ~ 30 cm)
+export const PUZZLE = {
+  feedOrder: [['yellow', 3], ['red', 7], ['green', 6]],   // tờ giấy "3 7 6" trong Notebook: số lần cho ăn mỗi món
+  // 3 hộp thức ăn trong cabinet (hộc trái, đáy ở y 0.51)
+  food: { pos: [-1.67, 0.51, 0.3], gap: 0.3, scale: 0.22 },
+  // tranh sketch ghim trên bảng (đè lên giữa 4 nhóm giấy). images: 3 ảnh của Chun cho 3 bước
+  // [mèo chặn hộc, mèo trong hộc, hộc đóng] – để trống = tranh nét chì tạm vẽ bằng code
+  sketch: {
+    pos: [-1.85, 4.92, -1.13], size: [0.62, 0.465], tilt: -0.04,
+    images: [],
+    catArea: [0.25, 0.1, 0.8, 0.45],      // vùng bấm con mèo (u0, v0, u1, v1 – v tính từ dưới lên)
+    drawerArea: [0.5, 0.33, 0.92, 0.68],  // vùng bấm cái hộc (bước 2)
+  },
+  // âm thanh (tên trong sounds/sounds.json; chưa có file thì im lặng)
+  sounds: { locked: 'pin_tap', unlock: 'cabinet_open', pickup: 'pin_tap', meow: 'cat_meow', drawerClose: 'drawer_close' },
 };

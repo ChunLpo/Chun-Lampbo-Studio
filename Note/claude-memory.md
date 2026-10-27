@@ -128,3 +128,12 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - Quyết định: xương Quaternius quá ít (24, không tai/hàm) → mèo thật của Chun dùng rig Cat của Rigify (có sẵn trong Blender).
   Chun nặn mèo → Claude gắn rig + làm anim thô, GIỮ TÊN CLIP như trên để web không phải sửa. Không có thư viện anim mèo thật miễn phí
   (Truebones hết miễn phí) → anim cần keyframe tay / tham khảo video.
+
+## Mini game "Bí ẩn con mèo" (2026-10-27, nhánh mèo – CHƯA gộp main)
+
+- Kịch bản: Notion "Web Content / 🐈 Bí ấn con mèo". Code: `web/js/puzzle.js`, thông số `PUZZLE` trong config.js.
+- Hộc TRÁI = cabinet `desk_drawer_side` (khoá; chìa trong folder đỏ "Private" ở Selected Works – mật khẩu không có số đúng,
+  bấm icon chìa mới lấy được). Hộc PHẢI = drawer `desk_drawer_1..3` (kẹt tới khi giải tranh sketch trên bảng ghim:
+  bấm mèo → mèo vào hộc → bấm hộc → hộc đóng). Mèo ở desk_drawer_1.
+- "3 7 6" = SỐ LẦN cho ăn mỗi món: vàng 3, đỏ 7, xanh 6 (theo thứ tự). Sai → đếm lại. Đúng hết → `cat.celebrate()` (TẠM, chờ hoạt ảnh meme).
+- Chờ Chun: 3 ảnh sketch thật (`PUZZLE.sketch.images`), model chìa khoá + 3 món ăn thật, hoạt ảnh meme, âm thanh mèo.

@@ -101,9 +101,8 @@ export async function createCat({ scene, room }) {
 
   const shadow = blobShadow();
   scene.add(shadow);
-  const bowl = makeBowl(room);
-  room.root.add(bowl.group);
-  room.byName[bowl.group.name] = bowl.group;
+  const bowl = CAT.bowl ? makeBowl(room) : null; // bát ăn (tắt khi chơi mini game cho ăn từ khay – js/puzzle.js)
+  if (bowl) { room.root.add(bowl.group); room.byName[bowl.group.name] = bowl.group; }
   room.byName[cat.name] = cat;
 
   // vị trí mặt đất dưới mèo (để đặt bóng); nâng lên khi nhảy
@@ -187,7 +186,7 @@ export async function createCat({ scene, room }) {
 
   // ---- 4. cho ăn ----
   async function feed() {
-    if (bowl.food.visible) return;
+    if (!bowl || bowl.food.visible) return;
     bowl.food.visible = true;
     sfx.play('kibble');
     if (state !== 'chair' && state !== 'sleep') return; // mèo chưa ra / đang bận: hạt chờ sẵn
@@ -211,8 +210,48 @@ export async function createCat({ scene, room }) {
     await lieDown();
   }
 
+  // ---- 5. mini game (js/puzzle.js): ăn từ khay, lắc đầu khi cho sai, ăn mừng khi đúng hết ----
+  let treatT = 0;
+  function treat() { // mỗi lần bấm món trong khay = 1 miếng; bấm liên tục thì ăn liền một mạch
+    if (!['chair', 'sleep', 'eating'].includes(state)) return false;
+    if (state !== 'eating') { play('Eat', 0.25); state = 'eating'; }
+    sfx.play('cat_eat');
+    treatT = CAT.treatTime;
+    return true;
+  }
+  async function refuse() { // cho sai món: lắc đầu + kêu
+    if (state === 'party' || state === 'drawer' || state === 'waking') return;
+    state = 'busy';
+    play('Idle', 0.3);
+    sfx.play('cat_meow');
+    const y0 = cat.rotation.y, k = { t: 0 };
+    await new Promise((res) => gsap.to(k, { t: 1, duration: 0.8, ease: 'none', onComplete: res,
+      onUpdate: () => { cat.rotation.y = y0 + Math.sin(k.t * Math.PI * 4) * 0.28 * (1 - k.t); } }));
+    cat.rotation.y = y0;
+    await lieDown();
+  }
+  async function celebrate() { // TẠM: nhún nhảy theo nhịp (hoạt ảnh meme của Chun sẽ thay vào đây)
+    state = 'party';
+    sfx.play('cat_meow');
+    play('Idle', 0.3);
+    const s0 = CAT.scale;
+    const tl = gsap.timeline({ repeat: -1 });
+    tl.to(model.position, { y: 0.25, duration: 0.18, ease: 'power2.out' })
+      .to(model.scale, { x: s0 * 0.94, y: s0 * 1.08, z: s0 * 0.94, duration: 0.18 }, '<')
+      .to(model.position, { y: 0, duration: 0.18, ease: 'power2.in' })
+      .to(model.scale, { x: s0 * 1.06, y: s0 * 0.92, z: s0 * 1.06, duration: 0.18 }, '<')
+      .to(model.rotation, { z: 0.12, duration: 0.36, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0);
+    await wait(CAT.partyTime);
+    tl.kill();
+    gsap.to(model.position, { y: 0, duration: 0.3 });
+    gsap.to(model.rotation, { z: 0, duration: 0.3 });
+    gsap.to(model.scale, { x: s0, y: s0, z: s0, duration: 0.3 });
+    await lieDown();
+  }
+
   const tmp = new THREE.Vector3();
   function update(dt) {
+    if (state === 'eating' && (treatT -= dt) <= 0) lieDown();
     mixer.update(dt);
     cat.getWorldPosition(tmp);
     shadow.visible = state !== 'drawer' && state !== 'waking';
@@ -223,18 +262,22 @@ export async function createCat({ scene, room }) {
     // nằm trên ghế lâu không ai chơi -> ngủ; có hạt trong bát -> đi ăn
     if (state === 'chair') {
       idleT += dt;
-      if (bowl.food.visible) eat();
+      if (bowl?.food.visible) eat();
       else if (idleT > CAT.sleepAfter) { state = 'sleep'; play('Sleep', 1.5); }
     }
   }
 
   return {
     root: cat,
-    bowl: bowl.group,
+    bowl: bowl?.group,
     onDrawer,
     holds: (o) => state === 'waking' && o === drawer, // mèo đang trèo ra: chưa cho đóng ngăn kéo
     click,
     feed,
+    treat,
+    refuse,
+    celebrate,
+    get isOut() { return ['chair', 'sleep', 'eating', 'busy', 'party'].includes(state); },
     update,
     get state() { return state; },
     get label() { return state === 'sleep' ? 'Wake the cat' : 'Pet the cat'; },

@@ -17,7 +17,7 @@ import { createBookOpen } from './bookOpen.js';
 import { sfx } from './sound.js';
 import { PINBOARD } from './content.js';
 
-export function createInteractions({ room, rig, mood, renderer, scene, shadows, fx, cat }) {
+export function createInteractions({ room, rig, mood, renderer, scene, shadows, fx, cat, puzzle }) {
   const ray = new THREE.Raycaster();
   ray.layers.enableAll(); // bắn trúng cả sách đang cầm (lớp 1)
   const mouse = new THREE.Vector2();
@@ -75,7 +75,11 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     // mèo (js/cat.js): bấm = vươn vai / đánh thức; bát ăn: bấm = đổ hạt -> mèo nhảy xuống ăn
     ...(cat ? [
       { names: ['CAT_root'], label: () => cat.label, click: () => cat.click(), decor: false },
-      { names: ['CAT_bowl'], label: 'Feed the cat', click: () => cat.feed() },
+    ] : []),
+    // mini game con mèo (js/puzzle.js): tranh sketch trên bảng ghim + 3 hộp thức ăn trong cabinet
+    ...(puzzle ? [
+      { names: ['PUZZLE_sketch'], label: 'Old sketch', click: (o, hit) => (pinView === o && !flying ? puzzle.sketchClick(hit?.uv) : openPinGroup(o)) },
+      { names: ['PUZZLE_food_yellow', 'PUZZLE_food_red', 'PUZZLE_food_green'], label: 'Cat food', click: (o) => puzzle.takeFood(o) },
     ] : []),
     { names: [OBJECTS.cabinetDoor], label: 'Cabinet', click: toggleDoor },
     // cây trên bàn: chỉ đung đưa khi rê chuột (không bấm được, không hiện chữ)
@@ -571,6 +575,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
 
   function toggleDrawer(o) {
     if (cat?.holds(o)) return;
+    if (puzzle && !drawerOpen.get(o) && !puzzle.canOpenDrawer(o)) return; // hộc phải kẹt (mini game)
     const open = !drawerOpen.get(o);
     drawerOpen.set(o, open);
     o.userData.z0 ??= o.position.z;
@@ -580,7 +585,8 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     cat?.onDrawer(o, open); // ngăn kéo có mèo ngủ bên trong
   }
 
-  function toggleDoor(o) {
+  async function toggleDoor(o) {
+    if (puzzle && !drawerOpen.get(o) && !(await puzzle.canOpenCabinet(o))) return; // hộc trái khoá (mini game)
     const open = !drawerOpen.get(o);
     drawerOpen.set(o, open);
     o.userData.ry0 ??= o.rotation.y;

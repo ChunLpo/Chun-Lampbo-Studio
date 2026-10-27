@@ -50,11 +50,15 @@ function notesPage() {
     <ul class="nb-list">${NOTEBOOK_NOTES.map((n) => `<li><div class="nb-row">${esc(n)}</div></li>`).join('')}</ul>`;
 }
 
+// mini game con mèo: tờ giấy nhỏ kẹp ở góc sổ thật – 3 7 6 tô vàng / đỏ / xanh (số lần cho mèo ăn mỗi món)
+const NB_CLIP = '<div class="nb-clip" aria-label="A scrap of paper: 3 7 6"><i class="nb-clip-pin"></i><span style="color:#d9a62c">3</span><span style="color:#c9473c">7</span><span style="color:#5d9a4f">6</span></div>';
+
 // tab: 'contents' | 'milestones' | 'notes'. Trang trái luôn là Contents; trang phải = Milestones hoặc Notes.
 // real = true: giao diện "sổ thật" (bìa da, giấy, cờ dán) cho cuốn sổ trên bàn; chức năng y hệt
 export function notebookHTML(tab = 'milestones', real = false) {
   const right = tab === 'notes' ? notesPage() : milestonesPage();
   return `<div class="nb${real ? ' nb-real' : ''}" role="dialog" aria-label="Chun's notebook">${real ? '<i class="nb-ribbon"></i><i class="nb-band"></i>' : ''}
+    ${real ? NB_CLIP : ''}
     <div class="nb-pages">
       <div class="nb-page nb-left">${contentsPage()}</div>
       <div class="nb-spine"></div>

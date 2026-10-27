@@ -9,6 +9,7 @@ import { createInteractions } from './interactions.js';
 import { createAtmosphere } from './atmosphere.js';
 import { createRain } from './rain.js';
 import { createCat } from './cat.js';
+import { createPuzzle } from './puzzle.js';
 import { createContactShadows } from './contactShadows.js';
 import { createEnvProbes } from './envProbe.js';
 import { createLampCone } from './lampCone.js';
@@ -48,7 +49,8 @@ const mood = createMood(room, renderer, (v, lamp) => { fx.setMood(v); cone.setMo
 const env = createEnvProbes(renderer, scene, room, mood); // phản chiếu cho đồ bóng
 const shadows = createContactShadows(room, scene);
 const cat = await createCat({ scene, room }); // mèo: ngủ trong ngăn kéo trên cùng -> kéo ra thì nhảy lên ghế
-const inter = createInteractions({ room, rig, mood, renderer, scene, shadows, fx, cat });
+const puzzle = createPuzzle({ room, camera: rig.camera, cat }); // mini game "bí ẩn con mèo" (nhánh thử nghiệm)
+const inter = createInteractions({ room, rig, mood, renderer, scene, shadows, fx, cat, puzzle });
 const dust = { update(dt) { atmos.update(dt); rain.update(dt); } }; // (dust.js cũ thay bằng atmosphere.js)
 
 // menu
@@ -180,7 +182,7 @@ if (new URLSearchParams(location.search).has('tune')) {
 }
 
 // tiện debug trong console
-Object.assign(window, { THREE, scene, room, rig, mood, renderer, fx, inter, shadows, env, cone, cat });
+Object.assign(window, { THREE, scene, room, rig, mood, renderer, fx, inter, shadows, env, cone, cat, puzzle });
 if (new URLSearchParams(location.search).has('dev')) {
   (await import('./devShots.js')).installDevShots({ renderer, rig, fx, mood });
 }
