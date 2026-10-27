@@ -128,6 +128,18 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - Quyết định: xương Quaternius quá ít (24, không tai/hàm) → mèo thật của Chun dùng rig Cat của Rigify (có sẵn trong Blender).
   Chun nặn mèo → Claude gắn rig + làm anim thô, GIỮ TÊN CLIP như trên để web không phải sửa. Không có thư viện anim mèo thật miễn phí
   (Truebones hết miễn phí) → anim cần keyframe tay / tham khảo video.
+  → ĐÃ THAY (2026-10-27) bằng LazyCat, xem mục dưới.
+
+## Mèo thật: LazyCat (2026-10-27, nhánh mèo)
+
+- Nguồn: `<CLOUD>\refs\fbx_Cat\` (4 mèo lớn, chung rig 54 xương: mí mắt, hàm, tai, 7 đốt đuôi). Chun chọn **LazyCat**.
+  Shustriy nhập vào bị rách lưới; 5 file kitten là FBX 6.1 (Blender không mở). KHÔNG có texture (cat1_v3.png thiếu) → tô màu CAT.colors.
+- Mỗi FBX = 1 dải dài (Take 001). `scripts/21_cat_lazy.py` cắt clip (bảng CLIPS), chuẩn hoá từng clip (nhìn +X, xương gốc về giữa,
+  trừ phần đi thẳng → tại chỗ), dò + hoà điểm nối clip lặp → `web/models/cat.glb`. Chạy: `blender -b --factory-startup -P scripts/21_cat_lazy.py`.
+- Clip: Idle, Reach, Lie (nằm rạp), CurlDown, Sleep, Stretch (thức dậy), Groom, Swat, Beg (đứng 2 chân), Eat, Loaf. Không có Walk/Jump
+  → nhảy làm bằng code (khom – bay – chạm đất). Đoạn 362–404 trông như nằm nghiêng nhưng thân nâng cao → không dùng.
+- Blender 5.x: action.fcurves không còn → anim_utils.action_get_channelbag_for_slot / fcurve_ensure_for_datablock.
+  FBX từ Maya có xoay 90° ở armature → apply rotation (KHÔNG apply scale) trước khi xuất glTF.
 
 ## Mini game "Bí ẩn con mèo" (2026-10-27, nhánh mèo – CHƯA gộp main)
 
