@@ -65,6 +65,7 @@ function makeBowl(room) {
 // Mắt mèo (LazyCat không có texture mắt): vẽ bằng shader trên khối mắt – tròng vàng hổ phách, viền tối,
 // con ngươi đen, đốm sáng. Tính theo toạ độ gốc của lưới (trước khi gắn xương) -> con ngươi đi theo xương mắt khi liếc.
 // Thông số: CAT.eye trong config.js
+const PUPIL = new THREE.Vector2(); // cỡ con ngươi dùng chung 2 mắt (to ra khi thấy đồ ăn / vui, nhỏ lại khi khó chịu)
 function eyeMaterial(geo) {
   const E = CAT.eye;
   geo.computeBoundingBox();
@@ -77,7 +78,7 @@ function eyeMaterial(geo) {
     Object.assign(sh.uniforms, {
       uC: { value: c }, uH: { value: h }, uF: { value: f },
       uIris: { value: new THREE.Color(...E.iris) }, uRim: { value: new THREE.Color(...E.rim) },
-      uPupil: { value: new THREE.Vector2(...E.pupil) }, uShine: { value: E.shine },
+      uPupil: { value: PUPIL }, uShine: { value: E.shine },
     });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vEyeP;')
@@ -171,46 +172,188 @@ export async function createCat({ scene, room }) {
   room.root.add(cat);
   putInDrawer();
 
-  // nhảy theo đường cong tới điểm 'to' (mặt đất), mặt hướng theo 'yaw'
-  async function jumpTo(to, yaw, height = CAT.jumpArc) {
-    const from = cat.getWorldPosition(new THREE.Vector3());
-    room.root.attach(cat);
-    await turnTo(Math.atan2(-(to.z - from.z), to.x - from.x), 0.35);
-    let dur = play('Jump', 0.2, CAT.jumpSpeed);
-    let t0, t1;
-    if (dur) { t0 = (10 / 34) * dur; t1 = (22 / 34) * dur; } // khung cất cánh / chạm đất trong clip Jump
-    else { // mèo không có clip nhảy: khom -> bật -> chạm đất (nén / giãn thân bằng code)
-      play('Idle', 0.2);
-      t0 = 0.28; t1 = t0 + CAT.jumpTime; dur = t1 + 0.3;
-      squash(0.82, t0);
-      setTimeout(() => squash(1.12, 0.15, () => squash(1, t1 - t0 - 0.15)), t0 * 1000);
-      setTimeout(() => squash(0.85, 0.1, () => squash(1, 0.22)), t1 * 1000);
+  // ================= LỚP "SỐNG ĐỘNG" (cộng thêm sau animation, mỗi khung) =================
+  // nhìn theo chuột / chỗ sắp nhảy, chớp mắt (dáng mí nhắm lấy từ clip Sleep), giật tai, vẫy chóp đuôi,
+  // lắc đầu + quất đuôi khi khó chịu, con ngươi to / nhỏ. Thông số: CAT.life trong config.js
+  const L = CAT.life;
+  let skel = null;
+  model.traverse((o) => { if (o.isSkinnedMesh && !skel) skel = o.skeleton; });
+  const bone = (suffix) => skel?.bones.find((b) => b.name.endsWith(suffix));
+  const HEAD = bone('Head_M'), NECK = bone('NeckPart2_M');
+  const EARS = [bone('Ear_L'), bone('Ear_R')].filter(Boolean);
+  const TAIL = ['Tail2_M', 'Tail3_M', 'Tail4_M', 'Tail5_M', 'Tail6_M'].map(bone).filter(Boolean);
+  // dáng mí "nhắm" = giá trị các xương mí ở khung đầu clip Sleep (mèo ngủ nhắm mắt)
+  const LID_NAMES = ['bn_L_up', 'Eye_L_up', 'bn_L_d', 'Eye_L_d', 'bn_R_up', 'Eye_R_up', 'bn_R_d', 'Eye_R_d'];
+  const lids = [];
+  const sleepClip = acts.Sleep?.getClip();
+  for (const n of LID_NAMES) {
+    const b = bone(n);
+    if (!b || !sleepClip) continue;
+    const q = sleepClip.tracks.find((t) => t.name === b.name + '.quaternion');
+    const pz = sleepClip.tracks.find((t) => t.name === b.name + '.position');
+    lids.push({ b, q: q && new THREE.Quaternion().fromArray(q.values, 0), p: pz && new THREE.Vector3().fromArray(pz.values, 0) });
+  }
+  // hướng mặt + hướng lên của đầu (trong toạ độ xương đầu): từ tâm 2 khối mắt và 2 xương tai, không đoán trục
+  const faceL = new THREE.Vector3(1, 0, 0), upL = new THREE.Vector3(0, 1, 0);
+  if (HEAD && skel) {
+    const hi = skel.bones.indexOf(HEAD);
+    const eyes = [];
+    model.traverse((o) => {
+      if (!o.isSkinnedMesh || !/Eye/.test(o.name)) return;
+      o.geometry.computeBoundingBox();
+      eyes.push(o.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(o.bindMatrix).applyMatrix4(skel.boneInverses[hi]));
+    });
+    if (eyes.length === 2) {
+      const mid = eyes[0].clone().add(eyes[1]).multiplyScalar(0.5);
+      const lat = eyes[0].clone().sub(eyes[1]).normalize();          // đường nối 2 mắt (trái - phải)
+      faceL.copy(mid).addScaledVector(lat, -mid.dot(lat)).normalize(); // hướng mặt: đối xứng giữa 2 mắt
+      upL.copy(lat).cross(faceL).normalize();
     }
-    sfx.play('cat_jump');
-    await wait(t0);
-    const s = { k: 0 }, gy0 = ground.y;
-    await new Promise((res) => gsap.to(s, { k: 1, duration: t1 - t0, ease: 'none', onComplete: res, onUpdate: () => {
-      const p = from.clone().lerp(to, s.k);
-      p.y += Math.sin(s.k * Math.PI) * (height + Math.max(0, to.y - from.y) * 0.5);
-      cat.position.copy(p);
-      ground.y = THREE.MathUtils.lerp(gy0, to.y, s.k); ground.lift = p.y - ground.y;
-    } }));
-    ground.y = to.y; ground.lift = 0;
-    await wait(dur - t1);
-    if (yaw !== undefined) await turnTo(yaw, 0.5);
   }
-  // nén / giãn thân theo chiều đứng (khom người khi nhảy)
-  function squash(k, duration, onComplete) {
-    const s = CAT.scale;
-    gsap.to(model.scale, { x: s * (2 - k) ** 0.5, y: s * k, z: s * (2 - k) ** 0.5, duration, ease: 'power2.out', onComplete });
+  // AnimationMixer chỉ GHI LẠI khi giá trị animation đổi (kênh hằng số thì không ghi lại) -> phần mình cộng thêm
+  // sẽ bị kẹt. Nên: lưu giá trị animation ngay trước khi cộng, khung sau trả lại đúng giá trị đó rồi mới phát tiếp.
+  const touched = [HEAD, NECK, ...EARS, ...TAIL, ...lids.map((l) => l.b)].filter(Boolean);
+  const saved = touched.map((b) => [b, b.position.clone(), b.quaternion.clone()]);
+  function saveTouched() { for (const [b, p, q] of saved) { p.copy(b.position); q.copy(b.quaternion); } }
+  function resetTouched() { for (const [b, p, q] of saved) { b.position.copy(p); b.quaternion.copy(q); } }
+  const life = {
+    t: 0, gaze: null, gazeUntil: 0, gazeW: 0,
+    blinkAt: 2, blinkDur: 0.18, blinkT: -1,
+    earAt: [3, 5], earT: [-1, -1],
+    shake: 0, lash: 0, pupil: 1, pupilTo: 1,
+  };
+  const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
+  function rotWorld(b, qw) { // xoay xương theo 1 phép quay trong toạ độ thế giới
+    b.parent.getWorldQuaternion(_q2);
+    const t = _q2.clone().invert().multiply(qw).multiply(_q2);
+    b.quaternion.premultiply(t);
+    b.updateMatrixWorld(true);
   }
-  // xoay mặt (quanh trục đứng) theo đường ngắn nhất
-  function turnTo(yaw, duration) {
+  function aimHead(target, w) { // quay cổ (35%) + đầu (phần còn lại) nhìn về target, giới hạn góc
+    for (const [b, k] of [[NECK, 0.35], [HEAD, 1]]) {
+      if (!b) continue;
+      HEAD.updateWorldMatrix(true, false);
+      HEAD.getWorldQuaternion(_q);
+      const f = _v.copy(faceL).applyQuaternion(_q).normalize();
+      const d = _v2.setFromMatrixPosition(HEAD.matrixWorld).subVectors(target, _v2).normalize();
+      const r = new THREE.Quaternion().setFromUnitVectors(f, d);
+      const ang = 2 * Math.acos(Math.min(1, Math.abs(r.w)));
+      const lim = Math.min(1, THREE.MathUtils.degToRad(L.lookMax) / Math.max(ang, 1e-4));
+      rotWorld(b, new THREE.Quaternion().slerp(r, lim * w * k));
+    }
+  }
+  function watch(p, hold = L.lookHold) { if (p) { life.gaze = p.clone(); life.gazeUntil = life.t + hold; } }
+  function slowBlink() { life.blinkT = 0; life.blinkDur = L.slowBlink; }
+
+  function updateLife(dt) {
+    saveTouched(); // giá trị animation thuần của khung này
+    const t = (life.t += dt);
+    const awake = !['drawer', 'sleep', 'waking'].includes(state) || !!jumpCtl;
+    // 1. nhìn: chuột / chỗ nhảy tới (mượt vào, mượt ra)
+    const want = awake && life.gaze && t < life.gazeUntil ? 1 : 0;
+    life.gazeW += (want - life.gazeW) * Math.min(1, dt * L.lookSpeed);
+    if (HEAD && life.gaze && life.gazeW > 0.01) aimHead(life.gaze, life.gazeW);
+    // 2. lắc đầu (khó chịu): xoay đầu qua lại quanh trục đứng
+    if (HEAD && life.shake > 0) {
+      life.shake = Math.max(0, life.shake - dt);
+      const a = Math.sin(life.shake * 26) * 0.42 * Math.min(1, life.shake / 0.5);
+      rotWorld(HEAD, _q.setFromAxisAngle(_v.set(0, 1, 0), a));
+    }
+    // 3. chớp mắt: mí chuyển về dáng "nhắm" của clip Sleep rồi mở lại
+    if (awake && life.blinkT < 0 && t > life.blinkAt) { life.blinkT = 0; life.blinkDur = Math.random() < 0.15 ? L.slowBlink : L.blink; }
+    if (life.blinkT >= 0) {
+      life.blinkT += dt;
+      const u = life.blinkT / life.blinkDur;
+      const w = u < 0.35 ? u / 0.35 : u < 0.6 ? 1 : Math.max(0, 1 - (u - 0.6) / 0.4);
+      for (const l of lids) { if (l.q) l.b.quaternion.slerp(l.q, w); if (l.p) l.b.position.lerp(l.p, w); }
+      if (u >= 1) { life.blinkT = -1; life.blinkAt = t + L.blinkGap[0] + Math.random() * (L.blinkGap[1] - L.blinkGap[0]); }
+    }
+    // 4. giật tai ngẫu nhiên
+    EARS.forEach((e, i) => {
+      if (life.earT[i] < 0 && t > life.earAt[i]) life.earT[i] = 0;
+      if (life.earT[i] >= 0) {
+        life.earT[i] += dt;
+        const u = life.earT[i] / 0.32;
+        const w = u < 0.3 ? u / 0.3 : Math.max(0, 1 - (u - 0.3) / 0.7);
+        e.quaternion.multiply(_q.setFromAxisAngle(_v.set(1, 0, 0), L.earTwitch * w * (i ? -1 : 1)));
+        if (u >= 1) { life.earT[i] = -1; life.earAt[i] = t + 2.5 + Math.random() * 6; }
+      }
+    });
+    // 5. chóp đuôi: vẫy nhẹ liên tục; quất mạnh khi khó chịu
+    life.lash = Math.max(0, life.lash - dt);
+    const amp = L.tailFlick + (life.lash > 0 ? L.tailLash * Math.min(1, life.lash) : 0);
+    const spd = life.lash > 0 ? 9 : 2.2;
+    TAIL.forEach((b, i) => b.quaternion.multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), Math.sin(t * spd - i * 0.7) * amp * (0.4 + i * 0.2))));
+    // 6. con ngươi
+    life.pupil += (life.pupilTo - life.pupil) * Math.min(1, dt * 5);
+    PUPIL.set(CAT.eye.pupil[0] * life.pupil, CAT.eye.pupil[1] * life.pupil);
+  }
+  PUPIL.set(...CAT.eye.pupil);
+
+  // ================= NHẢY + XOAY NGƯỜI (chạy theo khung trong update) =================
+  // Có clip 'Jump' (Chun làm trong cat_anim.blend): khớp theo khung cất cánh / chạm đất ở CAT.jumpClip.
+  // Chưa có: khom người + lắc mông lấy đà -> bật (thân ngóc lên theo hướng bay) -> đáp (nén nhẹ) – làm bằng code.
+  let jumpCtl = null, turnCtl = null;
+  function turnTo(yaw, duration) { // xoay mặt (quanh trục đứng) theo đường ngắn nhất
     let d = yaw - cat.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     if (Math.abs(d) < 0.02) return Promise.resolve();
-    if (!play('Walking', 0.2, 0.8)) play('Idle', 0.2);
-    return new Promise((res) => gsap.to(cat.rotation, { y: cat.rotation.y + d, duration, ease: 'power1.inOut', onComplete: () => { play('Idle', 0.25); res(); } }));
+    if (!play(d > 0 ? 'TurnL' : 'TurnR', 0.2)) play('Idle', 0.2);
+    return new Promise((res) => { turnCtl = { y0: cat.rotation.y, d, t: 0, dur: Math.max(duration, Math.abs(d) / L.turnSpeed), res }; });
+  }
+  async function jumpTo(to, yaw, height = CAT.jumpArc) {
+    const from = cat.getWorldPosition(new THREE.Vector3());
+    room.root.attach(cat);
+    watch(to.clone().add(new THREE.Vector3(0, 0.15, 0)), 3); // nhìn chằm chằm chỗ sẽ đáp
+    await turnTo(Math.atan2(-(to.z - from.z), to.x - from.x), 0.35);
+    await wait(L.aimTime);
+    await new Promise((res) => startJump(from, to, height, res));
+    if (yaw !== undefined) await turnTo(yaw, 0.5);
+  }
+  function startJump(from, to, height, res) {
+    const dist = Math.hypot(to.x - from.x, to.z - from.z);
+    const J = CAT.jumpClip;
+    let prep, air, settle;
+    const dur = acts.Jump ? play('Jump', 0.15, J.speed) : 0;
+    if (dur) { prep = J.takeoff / 24 / J.speed; air = (J.land - J.takeoff) / 24 / J.speed; settle = Math.max(0.1, dur - prep - air); }
+    else { play('Idle', 0.2); prep = L.crouchTime; air = CAT.jumpTime * THREE.MathUtils.clamp(dist / 1.4, 0.8, 1.3); settle = 0.35; }
+    jumpCtl = { from, to, h: height + Math.max(0, to.y - from.y) * 0.5, t: 0, prep, air, settle, clip: !!dur, res, gy0: ground.y, pitch: 0 };
+    sfx.play('cat_jump');
+  }
+  function updateMotion(dt) {
+    if (turnCtl) {
+      const c = turnCtl;
+      c.t += dt;
+      const u = Math.min(1, c.t / c.dur);
+      cat.rotation.y = c.y0 + c.d * (u * u * (3 - 2 * u));
+      if (u >= 1) { turnCtl = null; play('Idle', 0.25); c.res(); }
+    }
+    if (!jumpCtl) return;
+    const j = jumpCtl, s = CAT.scale;
+    j.t += dt;
+    let sy = 1, pitch = 0, wig = 0;
+    if (j.t < j.prep) { // lấy đà: khom, chúi đầu, lắc mông (chỉ khi không có clip Jump)
+      const u = j.t / j.prep;
+      if (!j.clip) { sy = 1 - L.crouch * Math.sin(Math.min(1, u * 1.4) * Math.PI / 2); pitch = -0.1 * u; wig = Math.sin(u * Math.PI * 6) * L.wiggle * u; }
+    } else if (j.t < j.prep + j.air) { // bay: parabol (ngang đều, dọc theo trọng lực), thân ngóc / chúi theo hướng bay
+      const u = (j.t - j.prep) / j.air;
+      const p = j.from.clone().lerp(j.to, u);
+      p.y = THREE.MathUtils.lerp(j.from.y, j.to.y, u) + 4 * j.h * u * (1 - u);
+      cat.position.copy(p);
+      const vy = (j.to.y - j.from.y) + 4 * j.h * (1 - 2 * u), vx = Math.hypot(j.to.x - j.from.x, j.to.z - j.from.z) + 1e-3;
+      pitch = THREE.MathUtils.clamp(Math.atan2(vy, vx) * 0.6, -0.5, 0.5);
+      if (!j.clip) sy = 1 + 0.08 * Math.sin(u * Math.PI);
+      ground.y = THREE.MathUtils.lerp(j.gy0, j.to.y, u); ground.lift = p.y - ground.y;
+    } else { // đáp: nén nhẹ rồi đứng lại
+      const u = Math.min(1, (j.t - j.prep - j.air) / j.settle);
+      cat.position.copy(j.to);
+      ground.y = j.to.y; ground.lift = 0;
+      if (!j.clip) sy = 1 - 0.12 * Math.sin(u * Math.PI);
+      if (u >= 1) { jumpCtl = null; model.scale.setScalar(s); model.rotation.set(0, 0, 0); play('Idle', 0.25); j.res(); return; }
+    }
+    j.pitch += (pitch - j.pitch) * Math.min(1, dt * 14);
+    model.scale.set(s * (2 - sy) ** 0.5, s * sy, s * (2 - sy) ** 0.5);
+    model.rotation.set(0, wig, j.pitch); // mèo nhìn +X: quay quanh Z = ngóc / chúi
   }
 
   // ---- 2. kéo ngăn kéo -> lên ghế ----
@@ -248,6 +391,7 @@ export async function createCat({ scene, room }) {
       play('Idle', 0.45);
       await wait(0.5);
       sfx.play('cat_meow');
+      slowBlink(); life.pupilTo = 1.25; setTimeout(() => { life.pupilTo = 1; }, 2500); // chớp mắt chậm = "thương"
       const pick = CAT.petClips.filter((n) => acts[n]);
       const d = play(pick[Math.floor(Math.random() * pick.length)] || 'Stretch', 0.3, CAT.stretchSpeed);
       await wait(d - 0.2);
@@ -288,21 +432,19 @@ export async function createCat({ scene, room }) {
   function treat() { // mỗi lần bấm món trong khay = 1 miếng; bấm liên tục thì ăn liền một mạch
     if (!['chair', 'sleep', 'eating'].includes(state)) return false;
     if (state !== 'eating') { play('Eat', 0.25); state = 'eating'; }
+    life.pupilTo = 1.3;
     sfx.play('cat_eat');
     treatT = CAT.treatTime;
     return true;
   }
-  async function refuse() { // cho sai món: lắc đầu + kêu
+  async function refuse() { // cho sai món: kêu, lắc đầu, quất đuôi, con ngươi nhỏ lại (không vả, không xoay cả người)
     if (state === 'party' || state === 'drawer' || state === 'waking') return;
     state = 'busy';
-    const sw = play('Swat', 0.25);
+    play('Idle', 0.25);
     sfx.play('cat_meow');
-    if (sw) await wait(sw - 0.2);
-    play('Idle', 0.3);
-    const y0 = cat.rotation.y, k = { t: 0 };
-    await new Promise((res) => gsap.to(k, { t: 1, duration: 0.8, ease: 'none', onComplete: res,
-      onUpdate: () => { cat.rotation.y = y0 + Math.sin(k.t * Math.PI * 4) * 0.28 * (1 - k.t); } }));
-    cat.rotation.y = y0;
+    life.shake = 0.9; life.lash = 1.6; life.pupilTo = 0.7;
+    await wait(1.3);
+    life.pupilTo = 1;
     await lieDown();
   }
   async function celebrate() { // TẠM: nhún nhảy theo nhịp (hoạt ảnh meme của Chun sẽ thay vào đây)
@@ -333,8 +475,11 @@ export async function createCat({ scene, room }) {
 
   const tmp = new THREE.Vector3();
   function update(dt) {
-    if (state === 'eating' && (treatT -= dt) <= 0) lieDown();
+    if (state === 'eating' && (treatT -= dt) <= 0) { life.pupilTo = 1; lieDown(); }
+    resetTouched(); // trả lại giá trị animation thuần (bỏ phần cộng của khung trước)
     mixer.update(dt);
+    updateMotion(dt);
+    updateLife(dt);
     cat.getWorldPosition(tmp);
     shadow.visible = state !== 'drawer' && state !== 'waking';
     const s = CAT.shadowSize * (1 - Math.min(ground.lift / 2, 0.6));
@@ -360,6 +505,9 @@ export async function createCat({ scene, room }) {
     refuse,
     celebrate,
     debugPlay: (name) => play(name, 0), // (dev) phát 1 clip để kiểm tra
+    debugJump: (to) => new Promise((res) => { room.root.attach(cat); startJump(cat.getWorldPosition(new THREE.Vector3()), to, CAT.jumpArc, res); }),
+    watch, // nhìn về 1 điểm (thế giới) – interactions.js gọi khi rê chuột
+    slowBlink,
     set onLeap(fn) { hooks.onLeap = fn; },
     get isOut() { return ['chair', 'sleep', 'eating', 'busy', 'party'].includes(state); },
     update,

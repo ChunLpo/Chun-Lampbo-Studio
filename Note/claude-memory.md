@@ -155,6 +155,12 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   `blender -b "<CLOUD>lend\cat_anim.blend" -P scripts/22_cat_export.py -- --sheet <dir>` → web/models/cat.glb + sheet duyệt.
   KHÔNG chạy lại --blend khi Chun đã làm (ghi đè anim của Chun). Chưa lắp win vào web cho tới khi Chun chốt sheet.
 
+- Lớp "sống động" (2026-10-27, js/cat.js updateLife + CAT.life): nhìn theo chuột (interactions.js gọi cat.watch), chớp mắt
+  (dáng mí nhắm lấy từ clip Sleep), giật tai, vẫy chóp đuôi, lắc đầu + quất đuôi khi từ chối, con ngươi to/nhỏ. Nhảy + xoay người
+  chạy theo khung trong update (không gsap): khom + lắc mông -> parabol -> đáp; có clip `Jump` thì khớp CAT.jumpClip (takeoff/land).
+  BẪY: AnimationMixer chỉ ghi lại khi giá trị đổi -> chỉnh xương sau mixer phải lưu/trả lại giá trị (saveTouched/resetTouched).
+  Test khi khung trình duyệt ẩn: tự gọi cat.update(dt) (rAF dừng), cat.debugJump(to).
+
 ## Mini game "Bí ẩn con mèo" (2026-10-27, nhánh mèo – CHƯA gộp main)
 
 - Kịch bản: Notion "Web Content / 🐈 Bí ấn con mèo". Code: `web/js/puzzle.js`, thông số `PUZZLE` trong config.js.

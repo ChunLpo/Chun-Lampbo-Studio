@@ -187,6 +187,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
       }
     }
     const p = pick(ev);
+    cat?.watch(p?.hit?.point || ray.ray.at(6, new THREE.Vector3())); // mèo nhìn theo chuột
     let target = p?.obj || null;
     // đang dùng màn hình máy tính: chính màn hình không hiện nhãn "Studio desktop"
     if (desktop?.active && p?.item?.click && lookup.get(N[OBJECTS.monitor]) === p.item) target = null;

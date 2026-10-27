@@ -479,7 +479,18 @@ export const CAT = {
   eye: { material: 'Eye', iris: [0.62, 0.36, 0.02], rim: [0.2, 0.1, 0.01], pupil: [0.25, 0.37], out: 0.25, up: 0.0, shine: 1.0 },
   flatShading: false,                            // tô góc cạnh (mèo low-poly cũ = true; LazyCat mịn = false)
   jumpTime: 0.55,                                // thời gian bay khi nhảy (mèo không có clip Jump)
-  petClips: ['Groom', 'Swat', 'Reach'],          // bấm mèo: chọn ngẫu nhiên 1 động tác
+  petClips: ['HeadBump', 'Groom', 'Reach'],      // bấm mèo: chọn ngẫu nhiên 1 động tác có trong cat.glb (HeadBump = dụi đầu, Chun làm sau). Bỏ Swat (vả = giận)
+  // clip 'Jump' (khi Chun làm trong cat_anim.blend): khung cất cánh / chạm đất (24 fps) để khớp đường bay
+  jumpClip: { takeoff: 12, land: 24, speed: 1 },
+  // lớp "sống động" cộng sau animation (js/cat.js updateLife)
+  life: {
+    lookMax: 55, lookHold: 1.6, lookSpeed: 4,   // nhìn theo chuột: góc tối đa (độ), nhìn thêm bao lâu sau khi chuột dừng, độ nhanh quay đầu
+    blink: 0.2, slowBlink: 0.9, blinkGap: [2.5, 6], // chớp mắt (giây): thường / chậm ("thương"), khoảng cách giữa 2 lần
+    earTwitch: 0.45,                            // giật tai (radian)
+    tailFlick: 0.06, tailLash: 0.35,            // vẫy chóp đuôi thường / quất khi khó chịu
+    turnSpeed: 3.2,                             // xoay người (radian / giây)
+    aimTime: 0.35, crouchTime: 0.55, crouch: 0.16, wiggle: 0.07, // trước khi nhảy: nhìn chỗ đáp, khom, độ khom, lắc mông
+  },
   bowlColor: [0.78, 0.36, 0.3],
   foodColor: [0.58, 0.38, 0.22],
 };
