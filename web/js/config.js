@@ -455,13 +455,13 @@ export const NAV = {
   notebook: { action: 'notebook' },                    // nút Notebook cố định (góc dưới trái)
 };
 
-// Con mèo (bản tạm – js/cat.js, models/cat.glb từ scripts/19_cat_placeholder.py)
+// Con mèo (js/cat.js, models/cat.glb = LazyCat từ refs/fbx_Cat – scripts/21_cat_lazy.py; bản tạm cũ: 19_cat_placeholder.py)
 // Vị trí = toạ độ thế giới (đơn vị cảnh ~ 30 cm). yaw: hướng mặt mèo (0 = sang phải, 3.14 = sang trái)
 export const CAT = {
   model: 'models/cat.glb',
-  scale: 0.24,                                  // mèo gốc dài ~5.7 -> ~1.4 (≈ 40 cm có đuôi) – vừa lòng ngăn kéo
+  scale: 0.17,                                  // mèo dài ~5.7 (scripts/21_cat_lazy.py) -> ~1.0 (mèo con mũm mĩm ≈ 30 cm) – vừa lòng ngăn kéo
   drawer: 'desk_drawer_1',                       // ngăn kéo TRÊN CÙNG: mèo ngủ trong đó lúc đầu
-  inDrawer: { pos: [1.63, 1.87, 0.55], yaw: 0 },   // đáy ngăn ~1.75; tư thế ngủ thấp hơn chân ~0.12
+  inDrawer: { pos: [1.45, 1.8, 0.55], yaw: 0 },   // đáy ngăn ~1.75; tư thế ngủ thấp hơn chân ~0.12
   chair: { pos: [0.1, 1.47, 0.95], yaw: -2.64 }, // nằm trên mặt ghế, mặt hơi quay ra phía người xem
   bowl: null,                                    // (bỏ bát ăn – mini game cho ăn từ khay đồ, js/puzzle.js) cũ: [1.55, 0, 2.0]
   treatTime: 1.1,                                // ăn 1 miếng từ khay bao lâu (giây)
@@ -473,7 +473,11 @@ export const CAT = {
   jumpSpeed: 0.9,                                // tốc độ clip Jump (nhỏ = chậm)
   stretchSpeed: 0.85,                            // tốc độ vươn vai
   shadowSize: 1.0,
-  colors: { Grey: [0.035, 0.032, 0.036], White: [0.6, 0.58, 0.55], Pink: [0.7, 0.38, 0.42] },  // màu lông (x ánh sáng phòng)
+  // màu theo tên vật liệu (x ánh sáng phòng). LazyCat chưa có texture gốc (cat1_v3.png) -> tô màu phẳng
+  colors: { Fur: [0.09, 0.085, 0.09], Eye: [0.85, 0.7, 0.25], Grey: [0.035, 0.032, 0.036], White: [0.6, 0.58, 0.55], Pink: [0.7, 0.38, 0.42] },
+  flatShading: false,                            // tô góc cạnh (mèo low-poly cũ = true; LazyCat mịn = false)
+  jumpTime: 0.55,                                // thời gian bay khi nhảy (mèo không có clip Jump)
+  petClips: ['Groom', 'Swat', 'Reach'],          // bấm mèo: chọn ngẫu nhiên 1 động tác
   bowlColor: [0.78, 0.36, 0.3],
   foodColor: [0.58, 0.38, 0.22],
 };

@@ -76,7 +76,7 @@ export async function createCat({ scene, room }) {
   model.traverse((o) => {
     if (!o.isMesh) return;
     const name = o.material.name;
-    const m = new THREE.MeshMatcapMaterial({ matcap: cap, color: new THREE.Color(...(CAT.colors[name] || [0.6, 0.6, 0.6])), flatShading: true });
+    const m = new THREE.MeshMatcapMaterial({ matcap: cap, color: new THREE.Color(...(CAT.colors[name] || [0.6, 0.6, 0.6])), flatShading: CAT.flatShading ?? false });
     m.userData.baseColor = m.color.clone();
     room.unbaked.push(m);
     o.material = m;
@@ -86,7 +86,8 @@ export async function createCat({ scene, room }) {
   const mixer = new THREE.AnimationMixer(model);
   const acts = {};
   for (const clip of gltf.animations) acts[clip.name] = mixer.clipAction(clip);
-  const ONCE = ['Jump', 'Stretch'];
+  // clip chạy 1 lần (LazyCat – scripts/21_cat_lazy.py): còn lại (Idle, Sleep, Lie, Eat) lặp
+  const ONCE = ['Jump', 'Stretch', 'Reach', 'CurlDown', 'Groom', 'Swat', 'Beg', 'Loaf'];
   for (const n of ONCE) if (acts[n]) { acts[n].setLoop(THREE.LoopOnce, 1); acts[n].clampWhenFinished = true; }
   let current = null;
   function play(name, fade = 0.35, timeScale = 1) {
@@ -127,9 +128,17 @@ export async function createCat({ scene, room }) {
     const from = cat.getWorldPosition(new THREE.Vector3());
     room.root.attach(cat);
     await turnTo(Math.atan2(-(to.z - from.z), to.x - from.x), 0.35);
-    const dur = play('Jump', 0.2, CAT.jumpSpeed);
+    let dur = play('Jump', 0.2, CAT.jumpSpeed);
+    let t0, t1;
+    if (dur) { t0 = (10 / 34) * dur; t1 = (22 / 34) * dur; } // khung cất cánh / chạm đất trong clip Jump
+    else { // mèo không có clip nhảy: khom -> bật -> chạm đất (nén / giãn thân bằng code)
+      play('Idle', 0.2);
+      t0 = 0.28; t1 = t0 + CAT.jumpTime; dur = t1 + 0.3;
+      squash(0.82, t0);
+      setTimeout(() => squash(1.12, 0.15, () => squash(1, t1 - t0 - 0.15)), t0 * 1000);
+      setTimeout(() => squash(0.85, 0.1, () => squash(1, 0.22)), t1 * 1000);
+    }
     sfx.play('cat_jump');
-    const t0 = (10 / 34) * dur, t1 = (22 / 34) * dur; // khung cất cánh / chạm đất trong clip Jump
     await wait(t0);
     const s = { k: 0 }, gy0 = ground.y;
     await new Promise((res) => gsap.to(s, { k: 1, duration: t1 - t0, ease: 'none', onComplete: res, onUpdate: () => {
@@ -142,12 +151,17 @@ export async function createCat({ scene, room }) {
     await wait(dur - t1);
     if (yaw !== undefined) await turnTo(yaw, 0.5);
   }
+  // nén / giãn thân theo chiều đứng (khom người khi nhảy)
+  function squash(k, duration, onComplete) {
+    const s = CAT.scale;
+    gsap.to(model.scale, { x: s * (2 - k) ** 0.5, y: s * k, z: s * (2 - k) ** 0.5, duration, ease: 'power2.out', onComplete });
+  }
   // xoay mặt (quanh trục đứng) theo đường ngắn nhất
   function turnTo(yaw, duration) {
     let d = yaw - cat.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     if (Math.abs(d) < 0.02) return Promise.resolve();
-    play('Walking', 0.2, 0.8);
+    if (!play('Walking', 0.2, 0.8)) play('Idle', 0.2);
     return new Promise((res) => gsap.to(cat.rotation, { y: cat.rotation.y + d, duration, ease: 'power1.inOut', onComplete: () => { play('Idle', 0.25); res(); } }));
   }
 
@@ -157,8 +171,10 @@ export async function createCat({ scene, room }) {
     state = 'waking';
     await wait(0.55); // chờ ngăn kéo trượt ra
     sfx.play('cat_meow');
-    play('Idle', 0.9); // thức dậy, đứng lên
-    await wait(1.3);
+    const wake = play('Stretch', 0.5, CAT.stretchSpeed); // thức dậy, duỗi người, vươn vai rồi đứng lên
+    await wait(wake ? wake - 0.3 : 1.3);
+    play('Idle', 0.3);
+    await wait(0.4);
     await jumpTo(V(CAT.chair.pos), CAT.chair.yaw);
     await lieDown();
   }
@@ -169,6 +185,13 @@ export async function createCat({ scene, room }) {
     idleT = 0;
   }
 
+  async function goSleep() { // nằm lâu không ai chơi: cuộn tròn lại rồi ngủ
+    state = 'sleep';
+    const d = play('CurlDown', 0.6);
+    if (d) await wait(d - 0.4);
+    if (state === 'sleep') play('Sleep', 0.8);
+  }
+
   // ---- 3. bấm mèo ----
   async function click() {
     if (state === 'chair' || state === 'sleep') {
@@ -176,7 +199,8 @@ export async function createCat({ scene, room }) {
       play('Idle', 0.45);
       await wait(0.5);
       sfx.play('cat_meow');
-      const d = play('Stretch', 0.3, CAT.stretchSpeed);
+      const pick = CAT.petClips.filter((n) => acts[n]);
+      const d = play(pick[Math.floor(Math.random() * pick.length)] || 'Stretch', 0.3, CAT.stretchSpeed);
       await wait(d - 0.2);
       play('Idle', 0.4);
       await wait(0.6);
@@ -222,8 +246,10 @@ export async function createCat({ scene, room }) {
   async function refuse() { // cho sai món: lắc đầu + kêu
     if (state === 'party' || state === 'drawer' || state === 'waking') return;
     state = 'busy';
-    play('Idle', 0.3);
+    const sw = play('Swat', 0.25);
     sfx.play('cat_meow');
+    if (sw) await wait(sw - 0.2);
+    play('Idle', 0.3);
     const y0 = cat.rotation.y, k = { t: 0 };
     await new Promise((res) => gsap.to(k, { t: 1, duration: 0.8, ease: 'none', onComplete: res,
       onUpdate: () => { cat.rotation.y = y0 + Math.sin(k.t * Math.PI * 4) * 0.28 * (1 - k.t); } }));
@@ -236,15 +262,22 @@ export async function createCat({ scene, room }) {
     play('Idle', 0.3);
     const s0 = CAT.scale;
     const tl = gsap.timeline({ repeat: -1 });
-    tl.to(model.position, { y: 0.25, duration: 0.18, ease: 'power2.out' })
-      .to(model.scale, { x: s0 * 0.94, y: s0 * 1.08, z: s0 * 0.94, duration: 0.18 }, '<')
-      .to(model.position, { y: 0, duration: 0.18, ease: 'power2.in' })
-      .to(model.scale, { x: s0 * 1.06, y: s0 * 0.92, z: s0 * 1.06, duration: 0.18 }, '<')
-      .to(model.rotation, { z: 0.12, duration: 0.36, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0);
+    if (acts.Beg) { // LazyCat: đứng thẳng 2 chân, chạy qua lại liên tục + lắc lư theo nhịp
+      acts.Beg.setLoop(THREE.LoopPingPong, Infinity); acts.Beg.clampWhenFinished = false;
+      play('Beg', 0.35);
+      tl.to(model.rotation, { y: 0.25, duration: 0.45, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+    } else {
+      tl.to(model.position, { y: 0.25, duration: 0.18, ease: 'power2.out' })
+        .to(model.scale, { x: s0 * 0.94, y: s0 * 1.08, z: s0 * 0.94, duration: 0.18 }, '<')
+        .to(model.position, { y: 0, duration: 0.18, ease: 'power2.in' })
+        .to(model.scale, { x: s0 * 1.06, y: s0 * 0.92, z: s0 * 1.06, duration: 0.18 }, '<')
+        .to(model.rotation, { z: 0.12, duration: 0.36, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 0);
+    }
     await wait(CAT.partyTime);
     tl.kill();
     gsap.to(model.position, { y: 0, duration: 0.3 });
-    gsap.to(model.rotation, { z: 0, duration: 0.3 });
+    gsap.to(model.rotation, { y: 0, z: 0, duration: 0.3 });
+    if (acts.Beg) { acts.Beg.setLoop(THREE.LoopOnce, 1); acts.Beg.clampWhenFinished = true; }
     gsap.to(model.scale, { x: s0, y: s0, z: s0, duration: 0.3 });
     await lieDown();
   }
@@ -263,7 +296,7 @@ export async function createCat({ scene, room }) {
     if (state === 'chair') {
       idleT += dt;
       if (bowl?.food.visible) eat();
-      else if (idleT > CAT.sleepAfter) { state = 'sleep'; play('Sleep', 1.5); }
+      else if (idleT > CAT.sleepAfter) { goSleep(); }
     }
   }
 
