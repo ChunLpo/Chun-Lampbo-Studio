@@ -149,10 +149,10 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - Mắt LazyCat (không có texture): vẽ bằng shader trong `web/js/cat.js` (eyeMaterial) – tròng hổ phách, viền, con ngươi, đốm sáng; chỉnh ở `CAT.eye` (config.js). (2026-10-27)
 - Chun KHÔNG thích mèo tự nặn bằng script (xấu) → giữ LazyCat + anim có sẵn, chuỗi "win" meme vỗ tay sẽ làm thêm trên rig LazyCat.
 
-- **Chun tự làm animation** (2026-10-27): file `<CLOUD>lend\cat_anim.blend` (tạo bằng `21_cat_lazy.py -- --out <tạm> --blend <file>`
+- **Chun tự làm animation** (2026-10-27): file `<CLOUD>\blend\cat_anim.blend` (tạo bằng `21_cat_lazy.py -- --out <tạm> --blend <file>`
   + `scripts/cat_blend_prep.py`: nhóm xương có màu, 6 action Win_* trống (dáng đứng từ Reach khung 23), video meme `refs\cat_meme`, CAM_meme).
   Hướng dẫn: `Note/cat-anim-guide.md` (cũng nằm trong file blend: Text "HUONG_DAN"). Chun nhắn "xuất mèo" →
-  `blender -b "<CLOUD>lend\cat_anim.blend" -P scripts/22_cat_export.py -- --sheet <dir>` → web/models/cat.glb + sheet duyệt.
+  `blender -b "<CLOUD>\blend\cat_anim.blend" -P scripts/22_cat_export.py -- --sheet <dir>` → web/models/cat.glb + sheet duyệt.
   KHÔNG chạy lại --blend khi Chun đã làm (ghi đè anim của Chun). Chưa lắp win vào web cho tới khi Chun chốt sheet.
 
 - Lớp "sống động" (2026-10-27, js/cat.js updateLife + CAT.life): nhìn theo chuột (interactions.js gọi cat.watch), chớp mắt
