@@ -575,6 +575,8 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     if (!await flyTo(obj, { center: target, dir: off.clone().normalize(), distance: off.length(), exact: true })) return;
     backBtn.hidden = false;
   }
+  // mèo bắt đầu nhảy từ ngăn kéo sang ghế -> camera bay sang ghế luôn
+  if (cat && puzzle) cat.onLeap = () => viewSpot(PUZZLE.views.chair, N.CHAIR_root);
   function drawerView(o) {
     const k = PUZZLE?.views?.drawerOffset;
     if (!k) return null;
@@ -609,8 +611,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     sfx.play(open ? 'drawer_open' : 'drawer_close');
     if (open && puzzle) viewSpot(drawerView(o), o); // mở ra -> zoom nhìn vào trong ngăn kéo
     // ngăn kéo có mèo ngủ bên trong: mèo nhảy lên ghế xong -> máy quay theo sang ghế
-    const catInside = cat?.state === 'drawer';
-    cat?.onDrawer(o, open)?.then?.(() => { if (puzzle && catInside && cat.isOut && rig.focused === o) viewSpot(PUZZLE.views.chair, N.CHAIR_root || o); });
+    cat?.onDrawer(o, open); // mèo ngủ trong ngăn kéo: thức dậy, nhảy sang ghế (camera bay theo – cat.onLeap bên dưới)
   }
 
   async function toggleDoor(o) {

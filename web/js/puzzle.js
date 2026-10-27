@@ -1,12 +1,12 @@
 // Mini game "Bí ẩn con mèo" (Notion: Web Content / 🐈 Bí ấn con mèo) – NHÁNH THỬ NGHIỆM, chưa gộp web chính.
 //
 //  Khay đồ (góc trái): đồ tìm được nằm ở đây – ảnh chụp từ model 3D (không phải icon phẳng).
-//  Hộc TRÁI  = cabinet (desk_drawer_side): khoá. Chìa nằm trong folder đỏ "Private" ở Selected Works
+//  Hộc TRÁI  = cabinet (desk_drawer_side): khoá. Chìa nằm trong mục "Private" (thanh ứng dụng trên máy tính)
 //              (màn hình password: số trong Notebook là mồi nhử, bấm icon chìa khoá mới lấy được chìa).
 //              Có chìa -> bấm cabinet là mở -> 3 hộp thức ăn vàng / đỏ / xanh -> bấm để cho vào khay.
 //  Hộc PHẢI  = drawer (desk_drawer_1..3): kẹt. Tranh sketch trên bảng ghim: bấm con mèo -> mèo nằm gọn
 //              vào hộc, bấm lần nữa -> hộc đóng -> hộc phải mở được -> mèo chui ra (js/cat.js).
-//  Cho ăn    = bấm món trong khay: vàng 3 lần, đỏ 7 lần, xanh 6 lần (tờ giấy "3 7 6" kẹp trong Notebook).
+//  Cho ăn    = bấm món trong khay theo PUZZLE.feedOrder (hiện: vàng 2, đỏ 1, xanh 3 – tờ giấy "2 1 3" trong Notebook).
 //              Sai thứ tự -> mèo lắc đầu, đếm lại từ đầu. Đúng hết -> mèo ăn mừng (hoạt ảnh meme làm riêng).
 // Thông số: PUZZLE trong config.js
 import * as THREE from 'three';

@@ -2,7 +2,7 @@
 //  - trong màn hình desktop (tờ note vàng / nút "Chun" ở taskbar)
 //  - giữa trang khi bấm cuốn sổ thật trên bàn
 // Kích thước thiết kế: 1300 × 846 px (theo artboard "02 Notebook" trong bản Design).
-import { MILESTONES, NOTEBOOK_CONTENTS, NOTEBOOK_NOTES } from '../config.js';
+import { MILESTONES, NOTEBOOK_CONTENTS, NOTEBOOK_NOTES, PUZZLE } from '../config.js';
 import { progress } from '../progress.js';
 import { sfx } from '../sound.js';
 
@@ -50,8 +50,10 @@ function notesPage() {
     <ul class="nb-list">${NOTEBOOK_NOTES.map((n) => `<li><div class="nb-row">${esc(n)}</div></li>`).join('')}</ul>`;
 }
 
-// mini game con mèo: tờ giấy nhỏ kẹp ở góc sổ thật – 3 7 6 tô vàng / đỏ / xanh (số lần cho mèo ăn mỗi món)
-const NB_CLIP = '<div class="nb-clip" aria-label="A scrap of paper: 3 7 6"><i class="nb-clip-pin"></i><span style="color:#d9a62c">3</span><span style="color:#c9473c">7</span><span style="color:#5d9a4f">6</span></div>';
+// mini game con mèo: tờ giấy nhỏ kẹp ở góc sổ thật – số lần cho mèo ăn mỗi món, tô theo màu món (PUZZLE.feedOrder)
+const CLIP_COLOR = { yellow: '#d9a62c', red: '#c9473c', green: '#5d9a4f' };
+const NB_CLIP = `<div class="nb-clip" aria-label="A scrap of paper: ${PUZZLE.feedOrder.map(([, k]) => k).join(' ')}"><i class="nb-clip-pin"></i>${
+  PUZZLE.feedOrder.map(([c, k]) => `<span style="color:${CLIP_COLOR[c]}">${k}</span>`).join('')}</div>`;
 
 // tab: 'contents' | 'milestones' | 'notes'. Trang trái luôn là Contents; trang phải = Milestones hoặc Notes.
 // real = true: giao diện "sổ thật" (bìa da, giấy, cờ dán) cho cuốn sổ trên bàn; chức năng y hệt

@@ -149,10 +149,10 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 ## Mini game "Bí ẩn con mèo" (2026-10-27, nhánh mèo – CHƯA gộp main)
 
 - Kịch bản: Notion "Web Content / 🐈 Bí ấn con mèo". Code: `web/js/puzzle.js`, thông số `PUZZLE` trong config.js.
-- Hộc TRÁI = cabinet `desk_drawer_side` (khoá; chìa trong folder đỏ "Private" ở Selected Works – mật khẩu không có số đúng,
+- Hộc TRÁI = cabinet `desk_drawer_side` (khoá; chìa trong mục "Private" ở thanh ứng dụng – nền đỏ tối chữ trắng – mật khẩu không có số đúng,
   bấm icon chìa mới lấy được). Hộc PHẢI = drawer `desk_drawer_1..3` (kẹt tới khi giải tranh sketch trên bảng ghim:
   bấm mèo → mèo vào hộc → bấm hộc → hộc đóng). Mèo ở desk_drawer_1.
-- "3 7 6" = SỐ LẦN cho ăn mỗi món: vàng 3, đỏ 7, xanh 6 (theo thứ tự). Sai → đếm lại. Đúng hết → `cat.celebrate()` (TẠM, chờ hoạt ảnh meme).
+- "2 1 3" = SỐ LẦN cho ăn mỗi món: vàng 2, đỏ 1, xanh 3 (PUZZLE.feedOrder; trước là 3 7 6). Tờ giấy Notebook tự lấy số từ config. Sai → đếm lại. Đúng hết → `cat.celebrate()` (TẠM, chờ hoạt ảnh meme).
 - Mở cabinet / ngăn kéo -> máy quay tự zoom vào trong (góc né ghế, PUZZLE.views); mèo ra ghế -> máy quay theo. Bấm ghế = zoom ghế
   (ghế "nhường" cú bấm cho vật ngay phía sau).
 - Tranh sketch (2026-10-27): ảnh của Chun `<CLOUD>\refs\pin` (background.png = nhóm giấy trên-phải đã thay tấm bản đồ bằng ảnh trống;

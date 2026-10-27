@@ -102,6 +102,7 @@ export async function createCat({ scene, room }) {
     return a.getClip().duration / timeScale;
   }
   const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+  const hooks = {}; // onLeap: mèo bắt đầu nhảy từ ngăn kéo sang ghế
 
   const shadow = blobShadow();
   scene.add(shadow);
@@ -178,6 +179,7 @@ export async function createCat({ scene, room }) {
     await wait(wake ? wake - 0.3 : 1.3);
     play('Idle', 0.3);
     await wait(0.4);
+    hooks.onLeap?.(); // báo ra ngoài: mèo bắt đầu nhảy sang ghế (camera bay theo)
     await jumpTo(V(CAT.chair.pos), CAT.chair.yaw);
     await lieDown();
   }
@@ -314,6 +316,7 @@ export async function createCat({ scene, room }) {
     refuse,
     celebrate,
     debugPlay: (name) => play(name, 0), // (dev) phát 1 clip để kiểm tra
+    set onLeap(fn) { hooks.onLeap = fn; },
     get isOut() { return ['chair', 'sleep', 'eating', 'busy', 'party'].includes(state); },
     update,
     get state() { return state; },

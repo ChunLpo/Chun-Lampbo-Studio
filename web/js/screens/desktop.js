@@ -18,13 +18,13 @@ const EYE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke=
 const EYE_OFF = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e2a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.7"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s4 6 10 6a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
 // chìa khoá (mini game con mèo): bấm được nhưng KHÔNG có hiệu ứng / tiếng khi rê chuột
 const KEY_SVG = '<svg width="120" height="120" viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="32" r="12" fill="none" stroke="#f4ead5" stroke-width="6"/><path d="M32 32h26M50 32v9M43 32v6" stroke="#f4ead5" stroke-width="6" stroke-linecap="round"/></svg>';
-const RED_FOLDER = '<svg width="96" height="78" viewBox="0 0 72 58" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h18l6 6h32a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#94302a"/><path d="M4 22a4 4 0 0 1 4-4h56a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c9473c"/><rect x="30" y="30" width="12" height="10" rx="2" fill="#f4ead5"/><path d="M32 30v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#f4ead5" stroke-width="2.4"/></svg>';
+const RED_FOLDER = (w = 96, h = 78) => `<svg width="${w}" height="${h}" viewBox="0 0 72 58" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h18l6 6h32a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#94302a"/><path d="M4 22a4 4 0 0 1 4-4h56a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c9473c"/><rect x="30" y="30" width="12" height="10" rx="2" fill="#f4ead5"/><path d="M32 30v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#f4ead5" stroke-width="2.4"/></svg>`;
 const ARROW = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e2a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d === 'l' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'}"/></svg>`;
 
 // màu cửa sổ theo Style guide
 const WIN_COLOR = {
   works: ['#e8b85c', '#b98a33'], gallery: ['#d99a9a', '#ad6d6d'], art: ['#3d5a4c', '#263b31'],
-  ps: ['#7fa3c9', '#5a7ea3'], bl: ['#e07a52', '#b4552f'], chrome: ['#9db69a', '#6f8c6c'], lock: ['#c9473c', '#94302a'],
+  ps: ['#7fa3c9', '#5a7ea3'], bl: ['#e07a52', '#b4552f'], chrome: ['#9db69a', '#6f8c6c'], lock: ['#5e1414', '#340808'], // Private: đỏ tối, chữ trắng – trông "nguy hiểm"
 };
 
 export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
@@ -109,13 +109,13 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
             <img src="${esc(c.items[0].thumb)}" alt=""><u style="background:${c.color};box-shadow:0 7px 0 ${c.shade}"></u></span>
           <strong>${esc(c.name)}</strong><small>${c.items.length} work${c.items.length > 1 ? 's' : ''}</small>
           <p class="dk-catcopy">${esc(c.copy)}</p>
-          <span class="dk-cta" style="background:${c.color};box-shadow:0 4px 0 ${c.shade}">${esc(c.cta)} ${ARROW('r')}</span></button>`).join('')}</div>
-        <button type="button" class="dk-redfolder" data-go="lock">${RED_FOLDER}<span>Private</span></button></div>`);
+          <span class="dk-cta" style="background:${c.color};box-shadow:0 4px 0 ${c.shade}">${esc(c.cta)} ${ARROW('r')}</span></button>`).join('')}</div></div>`);
     },
     // folder đỏ "Private": màn hình mật khẩu. Số trong Notebook KHÔNG phải mật khẩu – bấm icon chìa khoá mới lấy được chìa
     lock() {
       return frame('lock', 'Private', `<div class="dk-body dk-lock">
         ${S.keyTaken ? '<span class="dk-keyicon gone"></span>' : `<span class="dk-keyicon" data-key>${KEY_SVG}</span>`}
+        <span class="dk-warn">⚠ RESTRICTED</span>
         <h2>Password</h2>
         <form class="dk-pass${S.passErr ? ' err' : ''}" data-pass novalidate>
           <input name="pass" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="• • •" aria-label="Password">
@@ -233,6 +233,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
         <button type="button" class="dk-icon" data-go="ps"><span class="dk-tile dk-ps" style="background:#23344a;box-shadow:0 8px 0 #152234">Ps</span>Photoshop</button>
         <button type="button" class="dk-icon" data-go="bl"><span class="dk-tile" style="background:#e07a52;box-shadow:0 8px 0 #b4552f">${BLENDER_SVG(62)}</span>Blender</button>
         <button type="button" class="dk-icon" data-go="chrome"><span class="dk-tile dk-cream"><span class="chromelogo" style="width:66px;height:66px"></span></span>Contact</button>
+        <button type="button" class="dk-icon dk-private" data-go="lock"><span class="dk-tile" style="background:#5e1414;box-shadow:0 8px 0 #340808">${RED_FOLDER(70, 56)}</span>Private</button>
       </nav>
       ${S.nb ? '' : `<button type="button" class="dk-note" data-nb><strong>Notebook</strong><span>${found} of ${total} found<br>Open the menu</span></button>`}
       ${S.win ? WIN[S.win]() : ''}
@@ -244,6 +245,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
         <button type="button" class="dk-pin dk-ps" data-go="ps" aria-label="Photoshop" style="background:#23344a;box-shadow:0 5px 0 #152234">Ps</button>
         <button type="button" class="dk-pin" data-go="bl" aria-label="Blender" style="background:#e07a52;box-shadow:0 5px 0 #b4552f">${BLENDER_SVG(34)}</button>
         <button type="button" class="dk-pin dk-cream" data-go="chrome" aria-label="Chrome"><span class="chromelogo" style="width:36px;height:36px"></span></button>
+        <button type="button" class="dk-pin" data-go="lock" aria-label="Private" style="background:#5e1414;box-shadow:0 5px 0 #340808">${RED_FOLDER(36, 29)}</button>
         ${label || S.nb ? `<span class="dk-div"></span><span class="dk-active"><i style="background:${activeColor}"></i>${esc(S.nb ? 'Notebook' : label)}</span>` : ''}
       </div>`;
   }

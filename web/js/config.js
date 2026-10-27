@@ -484,7 +484,7 @@ export const CAT = {
 
 // Mini game "Bí ẩn con mèo" (js/puzzle.js) – NHÁNH THỬ NGHIỆM. Toạ độ = thế giới (đơn vị cảnh ~ 30 cm)
 export const PUZZLE = {
-  feedOrder: [['yellow', 3], ['red', 7], ['green', 6]],   // tờ giấy "3 7 6" trong Notebook: số lần cho ăn mỗi món
+  feedOrder: [['yellow', 2], ['red', 1], ['green', 3]],   // số lần cho ăn mỗi món, theo thứ tự (tờ giấy trong Notebook tự lấy số + màu từ đây)
   // 3 hộp thức ăn trong cabinet (hộc trái, đáy ở y 0.51)
   food: { pos: [-1.67, 0.51, 0.3], gap: 0.3, scale: 0.22 },
   // tranh sketch trên bảng ghim (ảnh của Chun: <CLOUD>/refs/pin -> web/textures/content/pin): thay hẳn nhóm giấy trên-phải.
