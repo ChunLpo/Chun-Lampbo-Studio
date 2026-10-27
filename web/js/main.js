@@ -54,7 +54,7 @@ for (const el of document.querySelectorAll('[data-nav]')) {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     const nav = NAV[el.dataset.nav];
-    if (nav.action === 'home') inter.home();
+    if (nav.action === 'home') (el.classList.contains('back-btn') ? inter.back() : inter.home()); // Back: từ nhóm giấy lùi về cả bảng ghim
     if (nav.action === 'monitor') inter.openMonitor(nav.window);
     if (nav.action === 'books') inter.openBooks();
     if (nav.action === 'pinboard') inter.openPinboard();

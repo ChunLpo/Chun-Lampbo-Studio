@@ -15,7 +15,6 @@ import { worldPoints, pca } from './pca.js';
 import { createHoverFx } from './hoverFx.js';
 import { createBookOpen } from './bookOpen.js';
 import { sfx } from './sound.js';
-import { createPinNotes } from './pinNotes.js';
 import { PINBOARD } from './content.js';
 
 export function createInteractions({ room, rig, mood, renderer, scene, shadows, fx }) {
@@ -53,7 +52,6 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
   const bookOpen = createBookOpen(scene, rig.camera, { onCta: (go) => openMonitor(go) });
   const hoverFx = createHoverFx(N, rig.camera); // sách nhô, Wacom/notebook nghiêng, cây đung đưa
   // bảng ghim (About): 5 tờ ghi chú; nút trong tờ -> thư mục Selected Works / Contact / mở sách
-  const pinNotes = createPinNotes({ onGo: (go) => (go.startsWith('book:') ? openBookAt(+go.slice(5)) : openMonitor(go)), onBackground: () => home() });
   let lifted = null;          // vật đang được nhấc lên
   const drawerOpen = new Map();
 
@@ -70,7 +68,9 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     { names: [OBJECTS.ipad, OBJECTS.ipadRoot], label: IPAD.videos?.length ? 'Watch' : 'Gallery', click: () => openIpad() },
     { names: [OBJECTS.monitor, OBJECTS.monitorRoot], label: 'Studio desktop', click: () => openMonitor() },
     { names: [OBJECTS.tablet, OBJECTS.tabletRoot], label: 'Reveal artwork', click: () => openTablet() },
-    { names: [...OBJECTS.pinboard, OBJECTS.pinboardBoard], label: PINBOARD.hoverLabel, click: () => openPinboard() },
+    // bảng ghim: ảnh gắn sẵn trên bảng (không hiện giao diện). Bấm 1 nhóm giấy = zoom sát nhóm đó; bấm bảng = xem cả bảng
+    { names: OBJECTS.pinboard, label: 'Look closer', click: (o) => openPinGroup(o) },
+    { names: [OBJECTS.pinboardBoard], label: PINBOARD.hoverLabel, click: () => openPinboard() },
     { names: OBJECTS.drawers, label: 'Drawer', click: toggleDrawer },
     { names: [OBJECTS.cabinetDoor], label: 'Cabinet', click: toggleDoor },
     // cây trên bàn: chỉ đung đưa khi rê chuột (không bấm được, không hiện chữ)
@@ -245,7 +245,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     if (gallery?.active && gallery.click(ev, ray, rig.camera)) return;     // iPad: bấm ‹ › chuyển tranh
     if (p?.item) return p.item.click(p.obj, p.hit);
     // bấm ra nền khi đang zoom vào 1 vật (hoặc đang hiện khung mô tả) = quay về góc mặc định
-    if (rig.focused || overlay?.isConnected) home();
+    if (rig.focused || overlay?.isConnected) back();
   });
 
   // ---------- từng loại ----------
@@ -464,7 +464,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
   function leaveAll() {
     clearHover();
     if (about.active) { about.close(); dimBackground(0); }
-    pinNotes.close();
+    pinView = null;
     putBack();
     closeOverlay();
     notebook.close();
@@ -525,16 +525,34 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     backBtn.hidden = false;
   }
 
+  // pinView: null | 'board' (xem cả bảng) | nhóm giấy đang zoom sát
+  let pinView = null;
   async function openPinboard() {
-    if (pinNotes.active && !flying) return; // đang đọc ghi chú rồi
+    if (pinView === 'board' && !flying) return; // đang xem cả bảng rồi
     leaveAll();
+    pinView = 'board';
     progress.mark('pinboard');
     sfx.play('pin_tap');
     sfx.duck(true);
     if (!await flyTo(N[OBJECTS.pinboardBoard] || N[OBJECTS.pinboard[0]], { fill: 0.8 })) return;
-    pinNotes.open();
     progress.mark('pinboard', 'completed');
     backBtn.hidden = false;
+  }
+  async function openPinGroup(o) {
+    if (pinView === o && !flying) return; // đang zoom nhóm này rồi
+    leaveAll();
+    pinView = o;
+    progress.mark('pinboard');
+    sfx.play('pin_rustle');
+    sfx.duck(true);
+    if (!await flyTo(o, { fill: CAMERA.pinGroupFill })) return;
+    progress.mark('pinboard', 'completed');
+    backBtn.hidden = false;
+  }
+  // nút Back / bấm ra nền: đang zoom 1 nhóm giấy -> lùi về cả bảng; còn lại -> về bàn
+  function back() {
+    if (pinView && pinView !== 'board') return openPinboard();
+    return home();
   }
 
   // mở thẳng 1 cuốn sách (từ bảng ghim): nhấc sách lên rồi mở
@@ -584,6 +602,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
 
   return {
     home,
+    back,
     openMonitor,
     openPinboard,
     openBooks,

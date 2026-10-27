@@ -49,6 +49,7 @@ export const CAMERA = {
   bounds: { min: [-7.3, 0.5, -50], max: [9.4, 7.6, 50] },
   focusFill: 0.62,      // khi zoom vào vật: vật chiếm ~62% khung hình
   screenFill: 0.98,     // Wacom / iPad: màn hình gần kín khung hình (1 = chạm mép)
+  pinGroupFill: 0.85,   // bảng ghim: bấm 1 nhóm giấy -> nhóm chiếm ~85% khung hình
   focusMin: 1.2,        // gần nhất (đơn vị cảnh)
   flatTilt: 0.35,
   // mở trang: máy quay trôi từ xa vào góc mặc định
