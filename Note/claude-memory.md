@@ -146,6 +146,9 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - Web: cat.rotation.order = 'YXZ' (mặc định XYZ + attach() làm góc > 90° bị lật → mèo xoay/nhảy NGƯỢC).
   Kiểm tra hướng bằng vị trí mắt (Eye_L/R − Head_M), không đoán. Dev: cat.debugPlay('Beg').
 
+- Mắt LazyCat (không có texture): vẽ bằng shader trong `web/js/cat.js` (eyeMaterial) – tròng hổ phách, viền, con ngươi, đốm sáng; chỉnh ở `CAT.eye` (config.js). (2026-10-27)
+- Chun KHÔNG thích mèo tự nặn bằng script (xấu) → giữ LazyCat + anim có sẵn, chuỗi "win" meme vỗ tay sẽ làm thêm trên rig LazyCat.
+
 ## Mini game "Bí ẩn con mèo" (2026-10-27, nhánh mèo – CHƯA gộp main)
 
 - Kịch bản: Notion "Web Content / 🐈 Bí ấn con mèo". Code: `web/js/puzzle.js`, thông số `PUZZLE` trong config.js.

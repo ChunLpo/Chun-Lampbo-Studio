@@ -475,6 +475,8 @@ export const CAT = {
   shadowSize: 1.0,
   // màu theo tên vật liệu (x ánh sáng phòng). LazyCat chưa có texture gốc (cat1_v3.png) -> tô màu phẳng
   colors: { Fur: [0.09, 0.085, 0.09], Eye: [0.85, 0.7, 0.25], Grey: [0.035, 0.032, 0.036], White: [0.6, 0.58, 0.55], Pink: [0.7, 0.38, 0.42] },
+  // mắt (vẽ bằng shader – js/cat.js eyeMaterial): material = tên vật liệu khối mắt trong cat.glb
+  eye: { material: 'Eye', iris: [0.62, 0.36, 0.02], rim: [0.2, 0.1, 0.01], pupil: [0.25, 0.37], out: 0.25, up: 0.0, shine: 1.0 },
   flatShading: false,                            // tô góc cạnh (mèo low-poly cũ = true; LazyCat mịn = false)
   jumpTime: 0.55,                                // thời gian bay khi nhảy (mèo không có clip Jump)
   petClips: ['Groom', 'Swat', 'Reach'],          // bấm mèo: chọn ngẫu nhiên 1 động tác

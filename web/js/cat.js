@@ -62,6 +62,49 @@ function makeBowl(room) {
   return { group: g, food };
 }
 
+// Mắt mèo (LazyCat không có texture mắt): vẽ bằng shader trên khối mắt – tròng vàng hổ phách, viền tối,
+// con ngươi đen, đốm sáng. Tính theo toạ độ gốc của lưới (trước khi gắn xương) -> con ngươi đi theo xương mắt khi liếc.
+// Thông số: CAT.eye trong config.js
+function eyeMaterial(geo) {
+  const E = CAT.eye;
+  geo.computeBoundingBox();
+  const c = geo.boundingBox.getCenter(new THREE.Vector3());
+  const h = geo.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+  const side = Math.sign(c.x) || 1; // mắt bên nào -> con ngươi hơi lệch ra ngoài
+  const f = new THREE.Vector3(side * E.out, E.up, 1).normalize(); // hướng nhìn (toạ độ gốc: mèo nhìn +Z)
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }); // giữ đúng màu mắt (không bị ánh phòng làm bạc)
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, {
+      uC: { value: c }, uH: { value: h }, uF: { value: f },
+      uIris: { value: new THREE.Color(...E.iris) }, uRim: { value: new THREE.Color(...E.rim) },
+      uPupil: { value: new THREE.Vector2(...E.pupil) }, uShine: { value: E.shine },
+    });
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vEyeP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEyeP = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vEyeP; uniform vec3 uC, uH, uF, uIris, uRim; uniform vec2 uPupil; uniform float uShine;`)
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
+        vec3 d = normalize((vEyeP - uC) / uH);
+        vec3 r = normalize(cross(vec3(0.0, 1.0, 0.0), uF)), u = cross(uF, r);
+        float x = dot(d, r), y = dot(d, u);
+        float rho = length(vec2(x, y));
+        // tròng: sáng ở giữa, đậm dần ra viền
+        vec3 col = mix(uIris * 1.15, uRim, smoothstep(0.25, 0.85, rho));
+        // con ngươi (elip đứng)
+        float p = length(vec2(x / uPupil.x, y / uPupil.y));
+        float aa = fwidth(p) * 1.5;
+        col = mix(col, vec3(0.006), 1.0 - smoothstep(1.0 - aa, 1.0, p));
+        // đốm sáng phía trên-trái + 1 đốm nhỏ dưới-phải
+        float s1 = length(vec2(x + 0.17, y - 0.22)) / 0.085;
+        float s2 = length(vec2(x - 0.15, y + 0.17)) / 0.04;
+        col = mix(col, vec3(1.0), (1.0 - smoothstep(0.7, 1.0, s1) + (1.0 - smoothstep(0.6, 1.0, s2)) * 0.6) * uShine);
+        vec4 diffuseColor = vec4(col, opacity);`);
+  };
+  return m;
+}
+
 export async function createCat({ scene, room }) {
   let gltf;
   try { gltf = await new GLTFLoader().loadAsync(CAT.model); } catch (e) { console.warn('Chưa có models/cat.glb (scripts/19_cat_placeholder.py)', e); return null; }
@@ -79,6 +122,7 @@ export async function createCat({ scene, room }) {
   model.traverse((o) => {
     if (!o.isMesh) return;
     const name = o.material.name;
+    if (CAT.eye && name === CAT.eye.material) { o.material = eyeMaterial(o.geometry); o.frustumCulled = false; return; }
     const m = new THREE.MeshMatcapMaterial({ matcap: cap, color: new THREE.Color(...(CAT.colors[name] || [0.6, 0.6, 0.6])), flatShading: CAT.flatShading ?? false });
     m.userData.baseColor = m.color.clone();
     room.unbaked.push(m);
