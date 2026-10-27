@@ -313,6 +313,7 @@ export async function createCat({ scene, room }) {
     treat,
     refuse,
     celebrate,
+    debugPlay: (name) => play(name, 0), // (dev) phát 1 clip để kiểm tra
     get isOut() { return ['chair', 'sleep', 'eating', 'busy', 'party'].includes(state); },
     update,
     get state() { return state; },

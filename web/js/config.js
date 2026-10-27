@@ -461,8 +461,8 @@ export const CAT = {
   model: 'models/cat.glb',
   scale: 0.17,                                  // mèo dài ~5.7 (scripts/21_cat_lazy.py) -> ~1.0 (mèo con mũm mĩm ≈ 30 cm) – vừa lòng ngăn kéo
   drawer: 'desk_drawer_1',                       // ngăn kéo TRÊN CÙNG: mèo ngủ trong đó lúc đầu
-  inDrawer: { pos: [1.77, 1.8, 0.18], yaw: -1.57 }, // đáy ngăn ~1.75; mặt hướng ra ngoài (về phía người xem). yaw: 0 = mặt nhìn +X (sang phải), -1.57 = nhìn ra trước
-  chair: { pos: [0.0, 1.47, 0.82], yaw: -1.9 },  // nằm giữa mặt ghế, mặt nhìn ra phía người xem (hơi chếch trái – tránh tay vịn phải)
+  inDrawer: { pos: [1.36, 1.8, 0.18], yaw: -1.57 }, // đáy ngăn ~1.75; mặt hướng ra ngoài (về phía người xem). yaw: 0 = mặt nhìn +X (sang phải), -1.57 = nhìn ra trước
+  chair: { pos: [0.1, 1.46, 1.15], yaw: -2.0 },  // trên mặt ghế, ra trước mép bàn (z 0.87) -> đứng 2 chân không bị mặt bàn cắt; mặt chéo 3/4 về người xem (đầu lọt khe giữa lưng ghế và tay vịn)
   bowl: null,                                    // (bỏ bát ăn – mini game cho ăn từ khay đồ, js/puzzle.js) cũ: [1.55, 0, 2.0]
   treatTime: 1.1,                                // ăn 1 miếng từ khay bao lâu (giây)
   partyTime: 7,                                  // ăn mừng bao lâu (giây) – tạm, chờ hoạt ảnh meme
@@ -499,7 +499,7 @@ export const PUZZLE = {
   views: {
     cabinet: { pos: [-1.95, 1.7, 2.7], target: [-1.67, 0.8, 0.2] },      // mở hộc trái -> nhìn vào trong thấy 3 hộp thức ăn
     drawerOffset: [0.33, 1.55, 2.45],                                     // mở hộc phải: máy quay = tâm ngăn kéo + độ lệch này
-    chair: { pos: [1.6, 4.4, 4.4], target: [0.15, 1.55, 0.95] },        // bấm ghế / mèo nhảy ra nằm trên ghế
+    chair: { pos: [0.3, 4.5, 5.3], target: [0.05, 1.75, 1.2] },         // bấm ghế / mèo nhảy ra nằm trên ghế (gần chính diện – tay vịn không che)
   },
   // âm thanh (tên trong sounds/sounds.json; chưa có file thì im lặng)
   sounds: { locked: 'pin_tap', unlock: 'cabinet_open', pickup: 'pin_tap', meow: 'cat_meow', drawerClose: 'drawer_close' },

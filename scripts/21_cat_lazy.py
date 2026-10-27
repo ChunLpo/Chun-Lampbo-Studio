@@ -136,6 +136,7 @@ for m in meshes:
 ROOT_PB = next(p for p in PB if short(p.name) == "Root_M")
 HEAD_PB = next(p for p in PB if short(p.name) == "Head_M")
 TAIL_PB = next(p for p in PB if short(p.name) == "Tail0_M")
+EYES = [p for p in PB if short(p.name) in ("Eye_L", "Eye_R")]
 root_prefix = f'pose.bones["{ROOT_PB.name}"].'
 plan = {}
 for name, (a, b, loop) in CLIPS.items():
@@ -144,9 +145,17 @@ for name, (a, b, loop) in CLIPS.items():
         print(f"  {name}: loop {a}-{b} (lệch {d:.3f})")
     else:
         print(f"  {name}: {a}-{b}")
+    # hướng = hướng MẶT (giữa 2 mắt - khớp đầu), trung bình cả clip -> cả lúc gục đầu / đứng 2 chân, mặt vẫn nhìn +X
+    acc = Vector((0, 0, 0))
+    for f in range(a, b + 1, 2):
+        scene.frame_set(f)
+        eye = (EYES[0].head + EYES[1].head) / 2
+        v = eye - HEAD_PB.head
+        v.z = 0
+        if v.length > 1e-6:
+            acc += v.normalized()
+    yaw = math.atan2(acc.y, acc.x)
     scene.frame_set(a)
-    fwd = HEAD_PB.head - TAIL_PB.head
-    yaw = math.atan2(fwd.y, fwd.x)
     rt = ROOT_PB.matrix.translation
     C = Matrix.Rotation(-yaw, 4, "Z") @ Matrix.Translation((-rt.x, -rt.y, 0))
     mats = []

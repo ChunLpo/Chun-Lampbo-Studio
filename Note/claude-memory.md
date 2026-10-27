@@ -140,6 +140,11 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   → nhảy làm bằng code (khom – bay – chạm đất). Đoạn 362–404 trông như nằm nghiêng nhưng thân nâng cao → không dùng.
 - Blender 5.x: action.fcurves không còn → anim_utils.action_get_channelbag_for_slot / fcurve_ensure_for_datablock.
   FBX từ Maya có xoay 90° ở armature → apply rotation (KHÔNG apply scale) trước khi xuất glTF.
+- Mỗi clip xoay theo HƯỚNG MẶT (giữa 2 mắt − khớp đầu, trung bình cả clip) → mọi động tác mặt nhìn +X; Chun muốn mèo
+  luôn quay mặt về phía người xem (màn hình người xem). Trong hộc yaw −1.57 (nhìn ra trước), trên ghế yaw −2.0 (3/4, đầu lọt
+  khe giữa lưng ghế và tay vịn), ghế z ≥ 1.15 (ra trước mép bàn 0.87 – đứng 2 chân không bị mặt bàn cắt).
+- Web: cat.rotation.order = 'YXZ' (mặc định XYZ + attach() làm góc > 90° bị lật → mèo xoay/nhảy NGƯỢC).
+  Kiểm tra hướng bằng vị trí mắt (Eye_L/R − Head_M), không đoán. Dev: cat.debugPlay('Beg').
 
 ## Mini game "Bí ẩn con mèo" (2026-10-27, nhánh mèo – CHƯA gộp main)
 
