@@ -101,6 +101,8 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   `watcher.py` (chạy ẩn bằng `start_watcher.vbs`) ghép mỗi 1000 ảnh (NVENC, kiểm tra đủ khung mới xoá, giữ 1 đoạn dự phòng),
   FINISH → master.mp4 + ảnh quá trình + Shorts 45 s + 16:9 → `Marketing\exports\<tranh>\process`; jobs xuất MXH/crop.
   Watcher đã thử với dữ liệu giả; plugin CHƯA thử trong Photoshop thật. Để sau: kiểm tra value, cờ NDA, nhắc nghỉ, đóng gói .ccx.
+  VIỆC TIẾP (Chun, 2026-10-28): (1) kiểm tra lần vẽ thử đầu tiên; (2) Chun thường gửi khách 3 sketch + 3 color option →
+  thêm nút "Lưu template" tự động hoá bộ mốc này (Sketch 1–3, Color 1–3 → ảnh ghép gửi khách). Session: "Photoshop recording plugin".
 - **Thư mục có "NDA" trong tên = bảo mật mặc định** (Chun 2026-10-27): không xem/crop/đăng/tải lên. Quy tắc: `Marketing\config\rights_rules.md`.
 - Artwork 2025 đã phân loại (A/B/C/NDA): `Marketing\library\artwork_index\artwork_2025.csv`; kế hoạch 2026 nháp trên Notion (trang con của hub).
   Xem tranh rẻ: `Marketing\library\scripts\art_overview.ps1 -List <txt "nhãn|đường dẫn"> -Out <jpg>` (ffmpeg đọc được cả PSD) → xem 1 ảnh lưới thay vì từng ảnh.
