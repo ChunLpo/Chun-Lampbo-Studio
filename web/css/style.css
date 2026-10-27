@@ -86,16 +86,60 @@ body.is-night .ico-moon { opacity: 1; }
 }
 .radio-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* Màn hình chờ */
+/* Màn hình chờ "The Lamp Breathes": đen / xanh navy rất tối, chữ CHUN LAMPBO, LAMP sáng hổ phách rồi tắt cuối */
 .loader {
   position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 22px; background: #15131a;
-  transition: opacity 0.8s;
+  align-items: center; justify-content: center; gap: 22px;
+  background: radial-gradient(ellipse at 50% 52%, #0d1220 0%, #05060a 70%);
+  transition: opacity 0.9s ease;
 }
 .loader.done { opacity: 0; pointer-events: none; }
-.loader-name { font-weight: 600; font-size: 22px; letter-spacing: 0.3em; text-transform: uppercase; }
-.loader-bar { width: 220px; height: 3px; background: rgba(255, 255, 255, 0.12); border-radius: 3px; overflow: hidden; }
-.loader-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+.wordmark { font-weight: 600; font-size: clamp(22px, 4.2vw, 46px); letter-spacing: 0.32em; white-space: nowrap;
+  padding-left: 0.32em; color: #efe3cf; user-select: none; }
+.wordmark span { display: inline-block; opacity: 0; transition: opacity 1.4s ease, color 1.6s ease, text-shadow 1.6s ease; }
+.wordmark .w-lamp { margin-left: 0.32em; }
+.loader.fast .wordmark span { transition-duration: 0.45s; }
+.loader.reveal .wordmark span { opacity: 0.82; }
+.loader.lamp .wordmark .w-chun, .loader.lamp .wordmark .w-bo { opacity: 0; }
+.loader.lamp .wordmark .w-lamp { opacity: 1; color: #ffcf8a;
+  text-shadow: 0 0 10px rgba(255, 176, 90, 0.75), 0 0 34px rgba(255, 150, 60, 0.45), 0 0 80px rgba(255, 130, 40, 0.25); }
+.loader.reduced.lamp .wordmark .w-lamp { text-shadow: none; }
+.loader.dim .wordmark .w-lamp { opacity: 0; color: #8a5a2a; text-shadow: 0 0 4px rgba(255, 150, 60, 0); }
+.loader-msg { font-size: 13px; letter-spacing: 0.08em; color: rgba(239, 227, 207, 0.6); min-height: 1em; }
+
+/* đang xem video iPad: giấu nút Notebook (nằm đè lên nút play / loa) */
+body.ipad-open .nb-btn { opacity: 0; pointer-events: none; }
+
+/* Sách đang mở: gợi ý lật trang + nút CTA của chương */
+.book-bar { position: fixed; left: 50%; bottom: 14px; transform: translate(-50%, 10px); z-index: 25; display: flex; align-items: center; gap: 16px;
+  opacity: 0; transition: opacity .4s, transform .4s; }
+.book-bar.show { opacity: 1; transform: translate(-50%, 0); }
+.book-tip { font-size: 12px; font-weight: 600; color: var(--text-dim); }
+.book-cta { cursor: pointer; font: 700 14px "Montserrat", sans-serif; color: #2e2a26; padding: 11px 20px; border: 0; border-radius: 999px;
+  background: #f3c58a; box-shadow: 0 4px 0 #b98a33; transition: transform .15s; }
+.book-cta:hover { transform: translateY(-2px); }
+
+/* Bảng ghim (About): 5 tờ giấy ghim, chữ dễ đọc, giấy kem ấm */
+.pin-notes { position: fixed; inset: 150px 4vw 96px; z-index: 9; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: safe center;
+  justify-content: center; gap: 22px; padding: 10px 0; overflow-y: auto; scrollbar-width: thin; }
+.pin-note { pointer-events: auto; position: relative; width: 236px; padding: 26px 20px 18px; border-radius: 3px; background: var(--paper);
+  color: #2e2a26; box-shadow: 0 10px 22px rgba(0,0,0,.35), 0 1px 0 rgba(0,0,0,.08);
+  transform: rotate(var(--tilt)) translateY(14px); opacity: 0; transition: opacity .45s ease var(--d), transform .45s ease var(--d); }
+.pin-notes.show .pin-note { opacity: 1; transform: rotate(var(--tilt)); }
+.pin-note:hover { transform: rotate(0deg) translateY(-3px) !important; transition-delay: 0s; z-index: 2; }
+.pin { position: absolute; top: 8px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f6b07a, #b5553c 70%); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+.pin-note.signal .pin { background: radial-gradient(circle at 35% 35%, #ffe2a6, #e8a33c 70%); box-shadow: 0 0 10px rgba(255,190,90,.8), 0 2px 3px rgba(0,0,0,.35); }
+.pin-avatar { display: block; width: 84px; height: 96px; object-fit: contain; margin: 0 auto 10px; border-radius: 6px; }
+.pin-note h3 { font: 700 23px/1.1 "Caveat", cursive; margin-bottom: 8px; color: #3b3027; }
+.pin-note p { font-size: 13px; line-height: 1.55; color: #4d4236; }
+.pin-cta { margin-top: 12px; cursor: pointer; border: 0; background: none; padding: 0; font: 700 12.5px "Montserrat", sans-serif; color: #9a4a2e;
+  text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.pin-cta:hover { color: #2e2a26; }
+.pin-strip { display: flex; gap: 6px; margin-top: 10px; }
+.pin-strip button { flex: 1; min-width: 0; cursor: pointer; border: 0; background: none; padding: 0; display: flex; flex-direction: column; gap: 3px;
+  font: 600 10px "Montserrat", sans-serif; color: #7a6a52; }
+.pin-strip img { width: 100%; height: 44px; object-fit: cover; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
 
 /* Gợi ý khi rê chuột lên vật */
 .hint {
@@ -117,4 +161,7 @@ body.is-night .ico-moon { opacity: 1; }
   .contact-btn { left: 20px; bottom: 20px; }
   .fx-btn { right: 90px; bottom: 20px; }
   .mood-toggle { right: 20px; bottom: 20px; }
+  .pin-notes { inset: 140px 16px 76px; }
+  .pin-note { width: 100%; max-width: 340px; }
+  .book-tip { display: none; }
 }

@@ -8,6 +8,8 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 
 ## Cách làm việc với Chun (góp ý của Chun – ưu tiên hơn CLAUDE.md)
 
+- **Nhánh mèo (thử nghiệm)** `claude/frosty-thompson-8f0182`: KHÔNG gộp vào main (web chính thức)
+  khi Chun chưa bảo (2026-10-26). Các việc khác vẫn gộp main + push như thường.
 - **Không gửi ảnh chụp/ảnh duyệt** sau mỗi thay đổi, chỉ gửi khi Chun hỏi (từ 2026-10-25).
   Vẫn tự chụp để kiểm tra (`?dev` + `shot()`), rồi báo ngắn bằng chữ.
 - **Sửa thẳng file final** `<CLOUD>\blend\Chun_desk_v008_final.blend`, KHÔNG tạo v009, v010…
@@ -39,6 +41,9 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   `WINDOW_VIEW.enabled=false`. Hơi mờ vì pano chỉ rộng 1920 – muốn nét hơn cần pano ~6000–8000.
 - Không dùng nữa: script 14 render từ `<CLOUD>\window_view.blend` (Camera.001 hfov 39.6°, pitch -2.21°)
   + shader `makeWindowView` (vẫn còn trong code, tắt).
+- Mưa trên kính (2026-10-26): web/js/rain.js tự viết theo cảm giác Shadertoy "Raindrops on glass" (DdKyR1 –
+  tác giả cấm copy/sửa nên KHÔNG chép code). Kính đọng hơi nước nhòe ảnh nền, giọt = thấu kính lộn ngược, giọt lăn có vệt.
+  Kính lùi ra sau khung (RAIN.glassShift). Chỉnh: RAIN trong config.js (amount, fog, refract).
 - room.js cắt mái/sàn/tường ở z -1.52 (`CLIP_OUTSIDE`); tấm nền phụ `BACKDROP_SKIRT` để không lộ mép.
 
 ## Nội dung + âm thanh (2026-10-25/26)
@@ -51,6 +56,51 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Howler giới hạn âm lượng 1.0 (master sfx 0.7 → volume > ~1.4 không to thêm; muốn to hơn thì tăng trong file).
   Cà phê: coffee_sip (tự tạo) + coffee_pour (tap_water) – scripts/17_coffee_sounds.py. About me lật tờ = page_flip.
 
+## Nội dung web theo Notion "Web Content" (2026-10-27)
+
+- Nguồn chuẩn: Notion DB "Web Content" (trong hub Command Center). Tên thương hiệu: **Chun Lampbo** (không dùng "Chun Studio").
+  Chữ chép NGUYÊN VĂN vào `web/js/content.js` (BOOKS, SELECTED_WORKS, WORKS, PINBOARD) – sửa Notion trước rồi chép lại.
+- Ảnh tranh: `scripts/19_portfolio_images.ps1` (danh sách nguồn, bỏ NDA) -> `web/textures/content/works/`. Chun cho dùng tranh casual (Game Art & UI).
+- Loading "The Lamp Breathes": `web/js/loader.js` + CSS `.loader` (CHUN/BO tắt, LAMP sáng rồi tắt cuối).
+- iPad = trình phát video, KHÔNG hiện tên clip. Clip ở `web/textures/content/ipad/video/`, ghi vào `IPAD.videos`; trống = chiếu tranh như cũ.
+  Clip thử `01_lighthouse.mp4` (~40 s): `scripts/20_ipad_intro_clip.ps1` (Pexels hải đăng + bản quay Điêu Thuyền đã crop + 18 bước Kahlii×Tachi
+  + Trial of 7 + chữ CHUN LAMPBO). File làm việc ở `G:\ChunStudioOps_media\ipad_clip`. Bản quay OBS: canvas hay xoay/zoom –
+  chỉ dùng đoạn canvas đứng yên (Điêu Thuyền 07/02 phút 21:30–29:30, 10/02 phút 40:18–40:32). Chưa có lời đọc (chờ giọng Chun).
+- Bảng ghim = About (5 tờ, `web/js/pinNotes.js`, avatar Shelby Duck). Menu: Selected Works · About · Contact.
+- Chưa làm: hộp About me (card box) còn chữ tạm "Based in …"; năm / vai trò / người cùng làm của từng tranh chờ Chun xác nhận.
+
+## Marketing / MXH (từ 2026-10-26)
+
+- Thư mục gốc: `H:\OneDrive - Alchemist Studio\Chun_______________\Personal Branding\Marketing`.
+  Guide line của Chun: `Guide line/# PROJECT CHUN STUDIO — AI-ASSISTED.txt` (đọc trước khi làm marketing).
+  Audit + kế hoạch: `docs/00_audit_va_ke_hoach.md`. Chun kéo ảnh vào `00_inbox/`.
+- KHÔNG tự đăng/gửi/tương tác; mọi bài cần Chun duyệt. Ngân sách ≤ 1.000.000 VND/tháng.
+- Buffer: org "My organization" (Free: 3 kênh, 10 bài hẹn giờ), chưa nối kênh (2026-10-26).
+- Notion (đã nối 2026-10-27): hub "Chun Studio OS — Command Center" (id 405f16be3dd681fda050e3b7efe1c100)
+  = nơi duyệt chính, đọc trước khi làm. Có trang "Client Positioning & ICP v1": kênh chính LinkedIn + ArtStation,
+  khách: studio indie/AA fantasy + publisher nhỏ/vừa. Mỗi bảng có cột trùng EN/VN ("X" và "X 1") → đang điền cả hai, chờ Chun quyết gộp.
+  Thêm mục mới ở trạng thái Draft/Needs Owner Review, không bao giờ Approved.
+- Kho video vẽ: `D:\Recording Art` + `E:\Recording` (~398 GB, 98 mp4; D: gần đầy). Artwork: `F:\CHUN\1. ARTWORK`.
+  Chun muốn: làm content từ clip rồi XOÁ để giải phóng (luôn hỏi lại trước khi xoá).
+- **Quyền đăng:** thư mục artwork nào Chun KHÔNG ghi chú NDA = đã được đăng công khai, dùng được (2026-10-27).
+  Điêu Thuyền Nhật Nguyệt = splash Garena Liên Quân VN (`F:\CHUN\1. ARTWORK\2025\2025_working\AOV\dieuthuyen`);
+  ảnh xuất ở `Marketing\exports\dieuthuyen\`, bài D1/D2/D4/D6 trên Notion "Quy trình Nội dung" chờ duyệt.
+- Xuất ảnh bằng ffmpeg: ảnh xám + màu lẫn nhau → thêm `format=yuvj444p` (nếu không lưới tile bị reset).
+- **Không cài/lưu gì vào ổ C** (Chun dặn 2026-10-27). File nặng + công cụ ở `G:\ChunStudioOps_media`
+  (ffmpeg 7.1 có NVENC ở `tools\ffmpeg`, contact sheet ở `contact_sheets\<dự án>`).
+- Quét video: `Marketing\video_pipeline\scripts\video_scan.py <thư mục> --project <tên>` (Python uv 3.12, chạy `-I`)
+  → `library/video_index/videos.csv`. ~3 giây/clip, không tốn token.
+- Clip OBS quay toàn màn hình 1280×720, canvas nhỏ + có Discord/YouTube → phải cắt trước khi đăng; ảnh tĩnh lấy từ file gốc.
+- Báo trước Chun khi việc nào tốn nhiều token (vd đọc hàng chục ảnh).
+- **Thư mục có "NDA" trong tên = bảo mật mặc định** (Chun 2026-10-27): không xem/crop/đăng/tải lên. Quy tắc: `Marketing\config\rights_rules.md`.
+- Artwork 2025 đã phân loại (A/B/C/NDA): `Marketing\library\artwork_index\artwork_2025.csv`; kế hoạch 2026 nháp trên Notion (trang con của hub).
+  Xem tranh rẻ: `Marketing\library\scripts\art_overview.ps1 -List <txt "nhãn|đường dẫn"> -Out <jpg>` (ffmpeg đọc được cả PSD) → xem 1 ảnh lưới thay vì từng ảnh.
+- Việc 2026 ở 2 nơi (có trùng): `H:\CHUN Premium---------\Work` (máy nhà) + `OneDrive\...\Chun_______________\Working` (cloud).
+  Đã phân loại: `artwork_2026.csv`. Bỏ qua file 3D. Casual (WordNut, Hungryfoo…) = portfolio phụ riêng. AOV = khách chính (7 splash).
+  Kế hoạch: Notion "Kế hoạch nội dung 2026 — kho 2025 + 2026 (nháp)" (id 405f16be3dd681c4b5d4f485e61dfb06).
+- **Shelby Duck = mascot của Chun Studio, dùng xuyên suốt** (2026-10-27). Vịt chibi kem, mũ nồi xám, ngậm tẩu có khói,
+  áo khoác xanh xám + gile nâu. File: `Personal Branding\Shelby Duck`. Hồ sơ: `Marketing\config\brand_mascot.md`.
+
 ## Công cụ / máy
 
 - Blender 5.2: `H:\setup\blender 5.2\blender.exe` (`-b -P script -- args`). Python thường KHÔNG có numpy → chạy script numpy bằng Blender.
@@ -62,7 +112,8 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - **Máy 2** (ổ C+D, không có ổ H; kiểm tra 2026-10-26):
   `<CLOUD>` = `C:\Users\admin\OneDrive - Alchemist Studio\Chun_______________\Personal Branding\3Dwebsite_cloud`.
   Code ở `D:\3Dwebsite\Chun-Lampbo-Studio`. Blender **5.1.1** `D:\setup\blender\blender.exe` (máy 1 là 5.2 → file lưu ở 5.2 mở bằng 5.1 có thể cảnh báo).
-  Git có trong PATH. KHÔNG có Python thường, uv, ffmpeg → web server dùng Python của Blender (cấu hình `web-may2` trong launch.json).
+  Git có trong PATH. KHÔNG có Python thường, uv, ffmpeg → web server dùng Python của Blender.
+  launch.json chạy qua `scripts/serve.ps1` (tự tìm Python: uv → Blender → PATH) nên dùng chung cho cả 2 máy.
   Blender MCP chưa chạy được ở máy này (thiếu uv). Ổ C chỉ còn ~24 GB trống.
 - PowerShell 5: file .ps1 có tiếng Việt phải lưu UTF-8 **có BOM**, nếu không sẽ lỗi cú pháp.
 

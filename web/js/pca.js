@@ -7,7 +7,7 @@ export function worldPoints(obj, max = 4000) {
   const v = new THREE.Vector3();
   obj.updateWorldMatrix(true, true);
   obj.traverse((m) => {
-    if (!m.isMesh || !m.visible) return;
+    if (!m.isMesh || !m.visible || m.userData.noFocus) return; // noFocus: vật phụ tạm (vd. giấy nhô lên khi rê chuột)
     const pos = m.geometry.attributes.position;
     const step = Math.max(1, Math.floor(pos.count / max));
     for (let i = 0; i < pos.count; i += step) pts.push(v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).clone());

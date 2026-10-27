@@ -115,17 +115,24 @@ export function createCameraRig(renderer, glbCameras) {
     tweenUp(upTo);
     let dist = distance;
     if (!exact) {
-      // vừa khung: lấy kích thước hộp chiếu lên mặt phẳng vuông góc hướng nhìn
-      const sz = box.getSize(new THREE.Vector3());
-      const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
-      if (right.lengthSq() < 1e-4) right.set(1, 0, 0);
-      right.normalize();
-      const up = new THREE.Vector3().crossVectors(right, dir).normalize();
-      const ext = (axis) => Math.abs(axis.x) * sz.x + Math.abs(axis.y) * sz.y + Math.abs(axis.z) * sz.z;
+      // vừa khung: chiếu từng điểm của vật lên đúng 2 trục ngang / dọc của khung hình (kể cả khi khung xoay)
+      const up = upTo.clone().projectOnPlane(dir);
+      if (up.lengthSq() < 1e-6) up.set(0, 0, -1).projectOnPlane(dir);
+      up.normalize();
+      const right = new THREE.Vector3().crossVectors(up, dir).normalize();
+      const pts = worldPoints(obj, 1500);
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z1 = -Infinity;
+      const d = new THREE.Vector3();
+      for (const p of pts) {
+        d.copy(p).sub(center);
+        const x = d.dot(right), y = d.dot(up), z = d.dot(dir);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z1 = Math.max(z1, z);
+      }
+      if (pts.length) center.addScaledVector(right, (x0 + x1) / 2).addScaledVector(up, (y0 + y1) / 2); // vật nằm chính giữa khung
+      else { x0 = y0 = -0.5; x1 = y1 = 0.5; z1 = 0; }
       const t = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const fit = Math.max(ext(up) / 2 / t, ext(right) / 2 / (t * camera.aspect)) / fill;
-      const depth = ext(dir) / 2;
-      dist = Math.max(fit + depth, distance ? Math.min(distance, fit + depth) : 0, CAMERA.focusMin);
+      const fit = Math.max((y1 - y0) / 2 / t, (x1 - x0) / 2 / (t * camera.aspect)) / fill;
+      dist = Math.max(fit + z1, distance ? Math.min(distance, fit + z1) : 0, CAMERA.focusMin);
     }
     const to = center.clone().addScaledVector(dir, dist).add(new THREE.Vector3(...offset));
     focused = obj;

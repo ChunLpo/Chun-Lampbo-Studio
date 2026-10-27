@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Chun Studio</title>
+  <title>Chun Lampbo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
@@ -27,11 +27,11 @@
   <!-- Thanh trên: logo trái, menu phải -->
   <header class="topbar">
     <div class="brand">
-      <a class="logo" href="#" data-nav="home">Chun Studio</a>
+      <a class="logo" href="#" data-nav="home">Chun Lampbo</a>
     </div>
     <nav class="menu">
-      <a href="#" data-nav="service">Service</a>
-      <a href="#" data-nav="portfolio">Portfolio</a>
+      <a href="#" data-nav="portfolio">Selected Works</a>
+      <a href="#" data-nav="about">About</a>
       <a href="#" data-nav="contact">Contact</a>
     </nav>
   </header>
@@ -58,10 +58,12 @@
     </span>
   </button>
 
-  <div class="loader" id="loader">
-    <div class="loader-name">Chun Studio</div>
-    <div class="loader-bar"><span id="loader-fill"></span></div>
+  <div class="loader" id="loader" role="img" aria-label="Chun Lampbo">
+    <div class="wordmark" aria-hidden="true"><span class="w-chun">CHUN</span><span class="w-lamp">LAMP</span><span class="w-bo">BO</span></div>
+    <div class="loader-msg" aria-live="polite"></div>
   </div>
+  <!-- hiện chữ ngay (không chờ tải thư viện 3D); phần còn lại của màn chờ: js/loader.js -->
+  <script>requestAnimationFrame(() => setTimeout(() => document.getElementById('loader').classList.add('reveal'), 80));</script>
 
   <div class="hint" id="hint"></div>
 

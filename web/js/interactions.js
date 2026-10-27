@@ -2,7 +2,7 @@
 // Mỗi vật = 1 mục trong ITEMS; thêm/bớt tương tác chỉ cần sửa danh sách này.
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { OBJECTS, PROJECTS, LIFT_LIGHT, MUG as MUG_NAMES, CARD_PEEK, BOOK_FLOAT } from './config.js';
+import { OBJECTS, PROJECTS, IPAD, LIFT_LIGHT, MUG as MUG_NAMES, CARD_PEEK, BOOK_FLOAT, CAMERA } from './config.js';
 import { createDesktop } from './screens/desktop.js';
 import { createNotebookOverlay } from './screens/notebook.js';
 import { createScratch } from './screens/scratch.js';
@@ -15,6 +15,7 @@ import { worldPoints, pca } from './pca.js';
 import { createHoverFx } from './hoverFx.js';
 import { createBookOpen } from './bookOpen.js';
 import { sfx } from './sound.js';
+import { PINBOARD } from './content.js';
 
 export function createInteractions({ room, rig, mood, renderer, scene, shadows, fx, cat }) {
   const ray = new THREE.Raycaster();
@@ -47,8 +48,10 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
   // trúng tờ giấy About me nào (tờ gần nhất) – null nếu không
   const hitCard = () => (about.active ? ray.intersectObjects(about.meshes, false)[0]?.object || null : null);
 
-  const bookOpen = createBookOpen(scene, rig.camera); // hiệu ứng mở sách
+  // hiệu ứng mở sách; nút CTA dưới sách -> mở thư mục tương ứng trên màn hình máy tính
+  const bookOpen = createBookOpen(scene, rig.camera, { onCta: (go) => openMonitor(go) });
   const hoverFx = createHoverFx(N, rig.camera); // sách nhô, Wacom/notebook nghiêng, cây đung đưa
+  // bảng ghim (About): 5 tờ ghi chú; nút trong tờ -> thư mục Selected Works / Contact / mở sách
   let lifted = null;          // vật đang được nhấc lên
   const drawerOpen = new Map();
 
@@ -62,10 +65,12 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     { names: OBJECTS.books, label: (o) => PROJECTS[OBJECTS.books.indexOf(o.name)]?.title ?? 'Book', click: clickBook },
     { names: [OBJECTS.notebook], label: 'Notebook', click: () => { putBack(); notebook.open(); sfx.play('book_open'); } },
     { names: [OBJECTS.cardBox], label: 'Services & about me', click: () => openAbout(), hover: (o, on) => peekCards(on) },
-    { names: [OBJECTS.ipad, OBJECTS.ipadRoot], label: 'Gallery', click: () => openIpad() },
+    { names: [OBJECTS.ipad, OBJECTS.ipadRoot], label: IPAD.videos?.length ? 'Watch' : 'Gallery', click: () => openIpad() },
     { names: [OBJECTS.monitor, OBJECTS.monitorRoot], label: 'Studio desktop', click: () => openMonitor() },
     { names: [OBJECTS.tablet, OBJECTS.tabletRoot], label: 'Reveal artwork', click: () => openTablet() },
-    { names: [...OBJECTS.pinboard, OBJECTS.pinboardBoard], label: 'Career', click: () => openPinboard() },
+    // bảng ghim: ảnh gắn sẵn trên bảng (không hiện giao diện). Bấm 1 nhóm giấy = zoom sát nhóm đó; bấm bảng = xem cả bảng
+    { names: OBJECTS.pinboard, label: 'Look closer', click: (o) => openPinGroup(o) },
+    { names: [OBJECTS.pinboardBoard], label: PINBOARD.hoverLabel, click: () => openPinboard() },
     { names: OBJECTS.drawers, label: 'Drawer', click: toggleDrawer },
     // mèo (js/cat.js): bấm = vươn vai / đánh thức; bát ăn: bấm = đổ hạt -> mèo nhảy xuống ăn
     ...(cat ? [
@@ -106,6 +111,20 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     return _brushCur.get(r);
   }
 
+  // mỗi lần mở 1 vật = 1 lượt mới. Bấm sang vật khác khi máy quay còn đang bay -> lượt cũ bị huỷ,
+  // không bật giao diện của vật cũ chồng lên vật mới (trước đây đôi khi không vào được full màn hình)
+  let navId = 0, flying = false;
+  async function flyTo(obj, opts) {
+    const id = ++navId;
+    flying = true;
+    clearHover();
+    await rig.focusOn(obj, opts);
+    if (id !== navId) return false;
+    flying = false;
+    clearHover(); // rê chuột trong lúc bay có thể đã hiện nhãn tên -> giấu đi
+    return true;
+  }
+
   let hovered = null;
   // bỏ trạng thái rê chuột (sáng viền, tooltip, thẻ nhô lên) khi chuyển sang xem vật khác
   function clearHover() {
@@ -131,7 +150,12 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     return { hit: hits[0] };
   }
 
+  // chuột rời khỏi khung 3D (vd. sang màn hình desktop HTML phủ lên) -> bỏ nhãn tên, không để dính lại
+  renderer.domElement.addEventListener('pointerleave', clearHover);
+
   renderer.domElement.addEventListener('pointermove', (ev) => {
+    // đang bay tới vật / đang dùng màn hình máy tính: không hiện nhãn tên
+    if (flying) { clearHover(); renderer.domElement.style.cursor = ''; return; }
     if (scratch?.active) {
       // đang dùng Wacom: nhấn giữ = tẩy; rê = nút tab / Reset sáng lên, con trỏ bàn tay trên nút
       if (ev.buttons) scratch.paintFromEvent(ev, ray, rig.camera);
@@ -155,6 +179,8 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     }
     const p = pick(ev);
     let target = p?.obj || null;
+    // đang dùng màn hình máy tính: chính màn hình không hiện nhãn "Studio desktop"
+    if (desktop?.active && p?.item?.click && lookup.get(N[OBJECTS.monitor]) === p.item) target = null;
     // đang cầm sách: chỉ tương tác với cuốn sách (sách đã gắn vào scene nên bắn tia riêng)
     if (lifted) {
       target = !bookOpen.active && ray.intersectObject(lifted, true).length ? lifted : null;
@@ -207,6 +233,8 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     if (about.active) {
       const card = hitCard();
       if (card) { if (about.isTop(card)) { sfx.play('page_flip'); about.next(); } return; } // lật tờ About me: cùng tiếng lật trang với sách
+      // bấm trúng vật khác (máy tính, iPad, Wacom...) -> mở luôn vật đó thay vì chỉ quay về
+      if (p?.item && !p.item.decor && p.item !== lookup.get(N[OBJECTS.cardBox])) return p.item.click(p.obj, p.hit);
       return home();
     }
     // đang cầm sách: chỉ bấm được chính cuốn sách; bấm ra ngoài = đặt sách xuống
@@ -222,7 +250,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     if (gallery?.active && gallery.click(ev, ray, rig.camera)) return;     // iPad: bấm ‹ › chuyển tranh
     if (p?.item) return p.item.click(p.obj, p.hit);
     // bấm ra nền khi đang zoom vào 1 vật (hoặc đang hiện khung mô tả) = quay về góc mặc định
-    if (rig.focused || overlay?.isConnected) home();
+    if (rig.focused || overlay?.isConnected) back();
   });
 
   // ---------- từng loại ----------
@@ -267,6 +295,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
       p.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (i - 1) * 0.035));
       p.userData.y0 = p.position.y;
       p.name = 'about_peek_paper';
+      p.userData.noFocus = true; // không tính vào khung hình khi zoom tới hộp
       p.updateMatrixWorld();
       (box || holder).attach(p); // con của hộp -> rê chuột vào giấy cũng tính là hộp
       return p;
@@ -427,18 +456,11 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
 
   // win: null = desktop trống | 'works' | 'ps' | 'bl' | 'chrome'
   async function openMonitor(win = null) {
-    clearHover();
-    putBack();
-    closeOverlay();
-    if (scratch?.active) trueTablet?.set(false);
-    if (gallery?.active) trueIpad?.set(false);
-    scratch?.stop();
-    gallery?.stop();
-    notebook.close();
-    if (desktop?.active) { desktop.open(win); return; } // đang ở màn hình rồi: chỉ đổi cửa sổ
+    if (desktop?.active && !flying) { notebook.close(); desktop.open(win); return; } // đang ở màn hình rồi: chỉ đổi cửa sổ
+    leaveAll(); // đóng cả About me (trước đây còn mở -> bấm gì cũng bị đưa về nhà)
     sfx.duck(true);
     const v = desktop?.view(rig.camera); // nhìn thẳng màn hình, màn hình chiếm ~86% khung
-    await rig.focusOn(N[OBJECTS.monitor], v ? { ...v, offset: [0, 0, 0], exact: true } : { distance: 2.6 });
+    if (!await flyTo(N[OBJECTS.monitor], v ? { ...v, offset: [0, 0, 0], exact: true } : { distance: 2.6 })) return;
     desktop?.open(win);
     backBtn.hidden = false;
   }
@@ -447,6 +469,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
   function leaveAll() {
     clearHover();
     if (about.active) { about.close(); dimBackground(0); }
+    pinView = null;
     putBack();
     closeOverlay();
     notebook.close();
@@ -455,11 +478,12 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     if (gallery?.active) trueIpad?.set(false);
     scratch?.stop();
     gallery?.stop();
+    document.body.classList.remove('ipad-open');
   }
 
   async function openBooks() {
     leaveAll();
-    await rig.focusOn(N.BOOKS_root || N[OBJECTS.books[0]]);
+    if (!await flyTo(N.BOOKS_root || N[OBJECTS.books[0]])) return;
     backBtn.hidden = false;
   }
 
@@ -467,7 +491,8 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     leaveAll();
     if (N[OBJECTS.tabletRoot]) hoverFx.reset(N[OBJECTS.tabletRoot]); // bảng phải nằm phẳng trước khi vẽ
     sfx.duck(true);
-    await rig.focusOn(N[OBJECTS.tablet], { fill: 0.85, flatTilt: 0 }); // nhìn thẳng từ trên xuống, mặt bảng song song mắt nhìn
+    // nhìn thẳng từ trên xuống, mặt bảng song song mắt nhìn, gần kín màn hình (CAMERA.screenFill)
+    if (!await flyTo(N[OBJECTS.tablet], { fill: CAMERA.screenFill, flatTilt: 0 })) return;
     scratch?.start();
     trueTablet?.set(true);
     backBtn.hidden = false;
@@ -483,7 +508,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     const c = new THREE.Box3().setFromObject(box).getCenter(new THREE.Vector3());
     const dir = rig.camera.position.clone().sub(c).setY(0).normalize().add(new THREE.Vector3(0, 0.9, 0)).normalize();
     sfx.duck(true);
-    await rig.focusOn(box, { dir, fill: 0.4 });
+    if (!await flyTo(box, { dir, fill: 0.4 })) return;
     about.open();
     sfx.play('paper_cover');
     dimBackground(mood.night ? 0.6 : 1);
@@ -493,24 +518,55 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
 
   // iPad: xem tranh – zoom vào màn hình rồi hiện nút ‹ › (screens/gallery.js, IPAD trong config.js)
   async function openIpad() {
-    if (gallery?.active) return;
+    if (gallery?.active && !flying) return;
     leaveAll();
     const pad = N[OBJECTS.ipad] || N[OBJECTS.ipadRoot];
     if (!pad) return;
     sfx.duck(true);
-    await rig.focusOn(pad, { fill: 0.85 });
+    if (!await flyTo(pad, { fill: CAMERA.screenFill })) return; // màn hình iPad gần kín khung hình
     gallery?.start();
     trueIpad?.set(true);
+    document.body.classList.add('ipad-open'); // giấu nút Notebook (đè lên nút play / loa của iPad)
     backBtn.hidden = false;
   }
 
+  // pinView: null | 'board' (xem cả bảng) | nhóm giấy đang zoom sát
+  let pinView = null;
   async function openPinboard() {
+    if (pinView === 'board' && !flying) return; // đang xem cả bảng rồi
     leaveAll();
+    pinView = 'board';
     progress.mark('pinboard');
     sfx.play('pin_tap');
     sfx.duck(true);
-    await rig.focusOn(N[OBJECTS.pinboardBoard] || N[OBJECTS.pinboard[0]], { fill: 0.8 });
+    if (!await flyTo(N[OBJECTS.pinboardBoard] || N[OBJECTS.pinboard[0]], { fill: 0.8 })) return;
+    progress.mark('pinboard', 'completed');
     backBtn.hidden = false;
+  }
+  async function openPinGroup(o) {
+    if (pinView === o && !flying) return; // đang zoom nhóm này rồi
+    leaveAll();
+    pinView = o;
+    progress.mark('pinboard');
+    sfx.play('pin_rustle');
+    sfx.duck(true);
+    if (!await flyTo(o, { fill: CAMERA.pinGroupFill })) return;
+    progress.mark('pinboard', 'completed');
+    backBtn.hidden = false;
+  }
+  // nút Back / bấm ra nền: đang zoom 1 nhóm giấy -> lùi về cả bảng; còn lại -> về bàn
+  function back() {
+    if (pinView && pinView !== 'board') return openPinboard();
+    return home();
+  }
+
+  // mở thẳng 1 cuốn sách (từ bảng ghim): nhấc sách lên rồi mở
+  function openBookAt(i) {
+    const o = N[OBJECTS.books[i]];
+    if (!o) return;
+    leaveAll();
+    clickBook(o); // sách bay tới trước mặt camera (dù đang nhìn bảng ghim)
+    setTimeout(() => { if (lifted === o && !bookOpen.active) clickBook(o); }, 900);
   }
 
   function toggleDrawer(o) {
@@ -544,6 +600,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
   function closeOverlay() { overlay?.remove(); }
 
   async function home() {
+    navId++; flying = false; // huỷ lượt mở vật đang bay dở
     leaveAll();
     backBtn.hidden = true;
     sfx.duck(false);
@@ -552,6 +609,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
 
   return {
     home,
+    back,
     openMonitor,
     openPinboard,
     openBooks,

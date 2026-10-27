@@ -3,33 +3,27 @@
   "configurations": [
     {
       "name": "web",
-      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
-      "runtimeArgs": ["scripts/dev_server.py", "5174", "web"],
-      "port": 5174
-    },
-    {
-      "name": "web-may2",
-      "runtimeExecutable": "D:\\setup\\blender\\5.1\\python\\bin\\python.exe",
-      "runtimeArgs": ["scripts/dev_server.py", "5174", "web"],
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/serve.ps1", "5174", "web"],
       "port": 5174
     },
     {
       "name": "web-alt",
-      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
-      "runtimeArgs": ["scripts/dev_server.py", "5176", "web"],
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/serve.ps1", "5176", "web"],
       "port": 5176,
       "autoPort": false
     },
     {
       "name": "deploy",
-      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
-      "runtimeArgs": ["scripts/dev_server.py", "5177", "deploy"],
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/serve.ps1", "5177", "deploy"],
       "port": 5177
     },
     {
       "name": "notes",
-      "runtimeExecutable": "C:\\Users\\Admin\\.uv\\python\\cpython-3.12.15-windows-x86_64-none\\python.exe",
-      "runtimeArgs": ["scripts/dev_server.py", "5181", "."],
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/serve.ps1", "5181", "."],
       "port": 5181
     }
   ]
