@@ -67,6 +67,9 @@ export async function createCat({ scene, room }) {
   try { gltf = await new GLTFLoader().loadAsync(CAT.model); } catch (e) { console.warn('Chưa có models/cat.glb (scripts/19_cat_placeholder.py)', e); return null; }
   const cat = new THREE.Group(); // gốc: đặt ở chân mèo, xoay quanh trục đứng
   cat.name = 'CAT_root';
+  // YXZ: góc quanh trục đứng luôn nằm ở rotation.y. (XYZ mặc định: sau attach() góc > 90° bị tách thành x = z = π,
+  // y = π − góc -> cộng trừ rotation.y xoay NGƯỢC -> mèo nhảy giật lùi)
+  cat.rotation.order = 'YXZ';
   const model = gltf.scene;
   model.scale.setScalar(CAT.scale);
   cat.add(model);

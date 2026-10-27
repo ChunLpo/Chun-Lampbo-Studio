@@ -461,8 +461,8 @@ export const CAT = {
   model: 'models/cat.glb',
   scale: 0.17,                                  // mèo dài ~5.7 (scripts/21_cat_lazy.py) -> ~1.0 (mèo con mũm mĩm ≈ 30 cm) – vừa lòng ngăn kéo
   drawer: 'desk_drawer_1',                       // ngăn kéo TRÊN CÙNG: mèo ngủ trong đó lúc đầu
-  inDrawer: { pos: [1.8, 1.8, 0.55], yaw: 3.14 },  // đáy ngăn ~1.75; quay 180° (Chun 2026-10-27): mặt hướng về phía màn hình
-  chair: { pos: [0.1, 1.47, 0.95], yaw: 0.5 },   // nằm trên mặt ghế; quay 180° so với bản cũ (-2.64) theo góp ý Chun
+  inDrawer: { pos: [1.77, 1.8, 0.18], yaw: -1.57 }, // đáy ngăn ~1.75; mặt hướng ra ngoài (về phía người xem). yaw: 0 = mặt nhìn +X (sang phải), -1.57 = nhìn ra trước
+  chair: { pos: [0.0, 1.47, 0.82], yaw: -1.9 },  // nằm giữa mặt ghế, mặt nhìn ra phía người xem (hơi chếch trái – tránh tay vịn phải)
   bowl: null,                                    // (bỏ bát ăn – mini game cho ăn từ khay đồ, js/puzzle.js) cũ: [1.55, 0, 2.0]
   treatTime: 1.1,                                // ăn 1 miếng từ khay bao lâu (giây)
   partyTime: 7,                                  // ăn mừng bao lâu (giây) – tạm, chờ hoạt ảnh meme
