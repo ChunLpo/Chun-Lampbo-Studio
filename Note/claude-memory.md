@@ -136,4 +136,6 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   bấm icon chìa mới lấy được). Hộc PHẢI = drawer `desk_drawer_1..3` (kẹt tới khi giải tranh sketch trên bảng ghim:
   bấm mèo → mèo vào hộc → bấm hộc → hộc đóng). Mèo ở desk_drawer_1.
 - "3 7 6" = SỐ LẦN cho ăn mỗi món: vàng 3, đỏ 7, xanh 6 (theo thứ tự). Sai → đếm lại. Đúng hết → `cat.celebrate()` (TẠM, chờ hoạt ảnh meme).
+- Mở cabinet / ngăn kéo -> máy quay tự zoom vào trong (góc né ghế, PUZZLE.views); mèo ra ghế -> máy quay theo. Bấm ghế = zoom ghế
+  (ghế "nhường" cú bấm cho vật ngay phía sau).
 - Chờ Chun: 3 ảnh sketch thật (`PUZZLE.sketch.images`), model chìa khoá + 3 món ăn thật, hoạt ảnh meme, âm thanh mèo.

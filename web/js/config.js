@@ -491,6 +491,12 @@ export const PUZZLE = {
     catArea: [0.25, 0.1, 0.8, 0.45],      // vùng bấm con mèo (u0, v0, u1, v1 – v tính từ dưới lên)
     drawerArea: [0.5, 0.33, 0.92, 0.68],  // vùng bấm cái hộc (bước 2)
   },
+  // góc nhìn khi zoom (né cái ghế che tầm nhìn): pos = máy quay, target = điểm nhìn
+  views: {
+    cabinet: { pos: [-1.95, 1.7, 2.7], target: [-1.67, 0.8, 0.2] },      // mở hộc trái -> nhìn vào trong thấy 3 hộp thức ăn
+    drawerOffset: [0.33, 1.55, 2.45],                                     // mở hộc phải: máy quay = tâm ngăn kéo + độ lệch này
+    chair: { pos: [1.6, 4.4, 4.4], target: [0.15, 1.55, 0.95] },        // bấm ghế / mèo nhảy ra nằm trên ghế
+  },
   // âm thanh (tên trong sounds/sounds.json; chưa có file thì im lặng)
   sounds: { locked: 'pin_tap', unlock: 'cabinet_open', pickup: 'pin_tap', meow: 'cat_meow', drawerClose: 'drawer_close' },
 };

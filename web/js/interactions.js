@@ -2,7 +2,7 @@
 // Mỗi vật = 1 mục trong ITEMS; thêm/bớt tương tác chỉ cần sửa danh sách này.
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { OBJECTS, PROJECTS, IPAD, LIFT_LIGHT, MUG as MUG_NAMES, CARD_PEEK, BOOK_FLOAT, CAMERA } from './config.js';
+import { OBJECTS, PROJECTS, IPAD, LIFT_LIGHT, MUG as MUG_NAMES, CARD_PEEK, BOOK_FLOAT, CAMERA, PUZZLE } from './config.js';
 import { createDesktop } from './screens/desktop.js';
 import { createNotebookOverlay } from './screens/notebook.js';
 import { createScratch } from './screens/scratch.js';
@@ -80,6 +80,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     ...(puzzle ? [
       { names: ['PUZZLE_sketch'], label: 'Old sketch', click: (o, hit) => (pinView === o && !flying ? puzzle.sketchClick(hit?.uv) : openPinGroup(o)) },
       { names: ['PUZZLE_food_yellow', 'PUZZLE_food_red', 'PUZZLE_food_green'], label: 'Cat food', click: (o) => puzzle.takeFood(o) },
+      { names: ['CHAIR_root'], label: 'Chair', yield: true, click: (o) => viewSpot(PUZZLE.views.chair, o) },
     ] : []),
     { names: [OBJECTS.cabinetDoor], label: 'Cabinet', click: toggleDoor },
     // cây trên bàn: chỉ đung đưa khi rê chuột (không bấm được, không hiện chữ)
@@ -146,12 +147,16 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     const hits = ray.intersectObject(room.root, true);
     if (!hits.length) return null;
     // ưu tiên vật tương tác nằm ngay sau vật trang trí che phía trước (≤ 0.6 đơn vị)
+    let first = null;
     for (const h of hits) {
-      if (h.distance - hits[0].distance > 0.6) break;
+      if (h.distance - hits[0].distance > (first ? 2.0 : 0.6)) break;
       const r = resolve(h.object);
-      if (r) return { hit: h, ...r };
+      if (!r) continue;
+      // vật "nhường" (ghế): nếu ngay phía sau có vật tương tác khác (cabinet, ngăn kéo, mèo...) thì chọn vật đó
+      if (r.item.yield) { first ??= { hit: h, ...r }; continue; }
+      return { hit: h, ...r };
     }
-    return { hit: hits[0] };
+    return first || { hit: hits[0] };
   }
 
   // chuột rời khỏi khung 3D (vd. sang màn hình desktop HTML phủ lên) -> bỏ nhãn tên, không để dính lại
@@ -558,6 +563,24 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     progress.mark('pinboard', 'completed');
     backBtn.hidden = false;
   }
+  // bay tới 1 góc nhìn cố định (PUZZLE.views): nhìn vào trong cabinet / ngăn kéo, nhìn ghế – né ghế che tầm nhìn
+  async function viewSpot(v, obj) {
+    if (!v || (rig.focused === obj && !flying)) return;
+    leaveAll();
+    const pos = new THREE.Vector3(...v.pos), target = new THREE.Vector3(...v.target);
+    const off = pos.clone().sub(target);
+    sfx.duck(true);
+    if (!await flyTo(obj, { center: target, dir: off.clone().normalize(), distance: off.length(), exact: true })) return;
+    backBtn.hidden = false;
+  }
+  function drawerView(o) {
+    const k = PUZZLE?.views?.drawerOffset;
+    if (!k) return null;
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+    c.z += 0.6; // ngăn kéo đang trượt ra (toggleDrawer) – nhìn vào chỗ nó sẽ dừng
+    return { target: c.toArray(), pos: c.clone().add(new THREE.Vector3(...k)).toArray() };
+  }
+
   // nút Back / bấm ra nền: đang zoom 1 nhóm giấy -> lùi về cả bảng; còn lại -> về bàn
   function back() {
     if (pinView && pinView !== 'board') return openPinboard();
@@ -582,7 +605,10 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     // Blender -Y (ra phía trước) = +Z trong glTF
     gsap.to(o.position, { z: o.userData.z0 + (open ? 0.6 : 0), duration: 0.6, ease: 'power2.out' });
     sfx.play(open ? 'drawer_open' : 'drawer_close');
-    cat?.onDrawer(o, open); // ngăn kéo có mèo ngủ bên trong
+    if (open && puzzle) viewSpot(drawerView(o), o); // mở ra -> zoom nhìn vào trong ngăn kéo
+    // ngăn kéo có mèo ngủ bên trong: mèo nhảy lên ghế xong -> máy quay theo sang ghế
+    const catInside = cat?.state === 'drawer';
+    cat?.onDrawer(o, open)?.then?.(() => { if (puzzle && catInside && cat.isOut && rig.focused === o) viewSpot(PUZZLE.views.chair, N.CHAIR_root || o); });
   }
 
   async function toggleDoor(o) {
@@ -592,6 +618,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     o.userData.ry0 ??= o.rotation.y;
     gsap.to(o.rotation, { y: o.userData.ry0 + (open ? -1.4 : 0), duration: 0.8, ease: 'power2.out' });
     sfx.play(open ? 'cabinet_open' : 'cabinet_close');
+    if (open && puzzle) viewSpot(PUZZLE.views.cabinet, o); // mở ra -> zoom nhìn vào trong (né ghế)
   }
 
   // ---------- overlay đơn giản cho nội dung ----------
