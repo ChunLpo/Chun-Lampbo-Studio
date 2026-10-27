@@ -149,44 +149,59 @@ export function createPuzzle({ room, camera, cat }) {
   });
   const foodOf = (o) => FOODS.find((c) => N[`PUZZLE_food_${c}`] === o);
 
-  // ---------- tranh sketch trên bảng ghim ----------
-  const sketchCanvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 768 });
+  // ---------- tranh sketch trên bảng ghim (ảnh của Chun: <CLOUD>/refs/pin) ----------
+  // Bỏ hẳn nhóm giấy trên-phải của bảng (PUZZLE.sketch.replace) và thay bằng 1 tấm phẳng cùng chỗ:
+  // nền background.png (các tờ giấy + tấm ảnh trống) + nét sketch từng bước (steps) vẽ chồng (multiply) lên tấm ảnh.
+  // Chỉ bấm được vào con mèo / cái hộc trong tranh (catArea / drawerArea – px trên background).
+  const SK = P.sketch;
+  const old = N[SK.replace];
+  const ob = old ? new THREE.Box3().setFromObject(old) : null;
+  if (old) { old.parent.remove(old); delete N[SK.replace]; } // gỡ hẳn khỏi cảnh (vật ẩn vẫn bị tia bấm trúng)
+  const [BW, BH] = SK.bgSize;
+  const sketchCanvas = Object.assign(document.createElement('canvas'), { width: BW, height: BH });
   const sketchTex = new THREE.CanvasTexture(sketchCanvas);
   sketchTex.colorSpace = THREE.SRGBColorSpace;
   sketchTex.anisotropy = 4;
-  const sketchImgs = (P.sketch.images || []).map((u) => { const i = new Image(); i.src = u; i.onload = drawSketch; return i; });
-  const sm = new THREE.MeshBasicMaterial({ map: sketchTex });
+  const sm = new THREE.MeshBasicMaterial({ map: sketchTex, transparent: true, alphaTest: 0.02, depthWrite: false });
   sm.userData.baseColor = sm.color.clone();
-  room.unbaked.push(sm);
-  const sketch = new THREE.Mesh(new THREE.PlaneGeometry(P.sketch.size[0], P.sketch.size[1]), sm);
+  room.unbaked.push(sm); // ngày / đêm nhuộm như vật không bake
+  const w = ob ? ob.max.x - ob.min.x : 1.08, h = w * BH / BW;
+  const sketch = new THREE.Mesh(new THREE.PlaneGeometry(w, h), sm);
   sketch.name = 'PUZZLE_sketch';
-  sketch.position.set(...P.sketch.pos);
-  sketch.rotation.z = P.sketch.tilt;
-  const pin = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), mat('#b8433a'));
-  pin.material.userData.baseColor = pin.material.color.clone(); room.unbaked.push(pin.material);
-  pin.position.set(0, P.sketch.size[1] / 2 - 0.04, 0.015);
-  sketch.add(pin);
+  if (ob) sketch.position.set((ob.min.x + ob.max.x) / 2, (ob.min.y + ob.max.y) / 2, ob.max.z - 0.012);
+  else sketch.position.set(-1.36, 5.27, -1.17);
+  sketch.renderOrder = 3;
   room.root.add(sketch);
   N[sketch.name] = sketch;
-  drawSketch();
+  const load = (u) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+  let bgImg = null, stepImgs = [];
+  Promise.all([load(SK.background), ...SK.steps.map(load)]).then(([bg, ...st]) => { bgImg = bg; stepImgs = st; drawSketch(); });
 
   function drawSketch() {
     const g = sketchCanvas.getContext('2d');
-    const img = sketchImgs[S.sketch];
-    if (img?.complete && img.naturalWidth) { g.drawImage(img, 0, 0, 1024, 768); sketchTex.needsUpdate = true; return; }
-    drawPencilSketch(g, S.sketch);
+    g.clearRect(0, 0, BW, BH);
+    if (bgImg) g.drawImage(bgImg, 0, 0, BW, BH);
+    const st = stepImgs[S.sketch];
+    if (st) {
+      g.globalCompositeOperation = 'multiply'; // nét chì "ăn" vào tấm ảnh như vẽ trên giấy
+      g.drawImage(st, SK.at[0], SK.at[1]);
+      g.globalCompositeOperation = 'source-over';
+    }
     sketchTex.needsUpdate = true;
   }
-  const inRect = (uv, r) => uv && uv.x >= r[0] && uv.x <= r[2] && uv.y >= r[1] && uv.y <= r[3];
+  // vùng px trên background -> uv của tấm phẳng (v tính từ dưới lên)
+  const inArea = (uv, r) => { if (!uv) return false; const x = uv.x * BW, y = (1 - uv.y) * BH; return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; };
 
-  // bấm vào tranh khi đang zoom sát: 0 = mèo chặn hộc -> 1 = mèo nằm gọn trong hộc -> 2 = hộc đóng
+  // bấm vào tranh khi đang zoom sát (đúng thứ tự ảnh 1 -> 4):
+  //   1 mèo ngủ trên bàn --bấm mèo--> 2 mèo cau mặt --bấm mèo--> 3 mèo chui xuống hộc --bấm hộc--> 4 hộc đóng (mở khoá hộc phải)
   function sketchClick(uv) {
-    if (S.sketch === 0) {
-      if (!inRect(uv, P.sketch.catArea)) return;
-      S.sketch = 1; drawSketch(); snd('meow'); say('The cat curled up inside the drawer.');
-    } else if (S.sketch === 1) {
-      if (!inRect(uv, P.sketch.drawerArea)) return;
-      S.sketch = 2; drawSketch(); snd('drawerClose');
+    if (S.sketch <= 1) {
+      if (!inArea(uv, SK.catArea)) return;
+      S.sketch++; drawSketch(); snd('sketchCat');
+      say(S.sketch === 1 ? 'Hmph. Somebody does not like being poked.' : 'The cat crawled down into the drawer.');
+    } else if (S.sketch === 2) {
+      if (!inArea(uv, SK.drawerArea)) return;
+      S.sketch = 3; drawSketch(); snd('sketchDrawer');
       S.drawerFree = true;
       setTimeout(() => say('Something clicked in the desk…'), 400);
     }
@@ -248,6 +263,8 @@ export function createPuzzle({ room, camera, cat }) {
     canOpenCabinet,
     canOpenDrawer,
     sketchClick,
+    // chuột đang ở trên chỗ bấm được của bước hiện tại (mèo ở bước 1–2, hộc ở bước 3)?
+    sketchHot: (uv) => (S.sketch <= 1 ? inArea(uv, SK.catArea) : S.sketch === 2 ? inArea(uv, SK.drawerArea) : false),
     // bấm hộp thức ăn trong cabinet -> vào khay
     takeFood(o) {
       const c = foodOf(o);
@@ -259,78 +276,4 @@ export function createPuzzle({ room, camera, cat }) {
     get state() { return { ...S, foods: [...FOODS].filter(has), count: S.count, total: ORDER.length }; },
     reset() { location.reload(); },
   };
-}
-
-// ---------- tranh sketch tạm (nét chì vẽ bằng code) – thay bằng tranh của Chun: PUZZLE.sketch.images ----------
-function drawPencilSketch(g, stage) {
-  const W = 1024, H = 768;
-  let seed = 7;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  g.fillStyle = '#f2ead9'; g.fillRect(0, 0, W, H);
-  // vân giấy
-  g.globalAlpha = 0.05; g.fillStyle = '#7a6a52';
-  for (let i = 0; i < 900; i++) g.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2, 1);
-  g.globalAlpha = 1;
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  // nét chì: vẽ 2 lần lệch nhẹ
-  const line = (pts, w = 2.2, a = 0.75, close = false) => {
-    for (let k = 0; k < 2; k++) {
-      g.strokeStyle = `rgba(58,50,44,${a * (k ? 0.5 : 1)})`; g.lineWidth = w * (k ? 0.7 : 1);
-      g.beginPath();
-      pts.forEach(([x, y], i) => { const jx = x + (rnd() - 0.5) * 3, jy = y + (rnd() - 0.5) * 3; i ? g.lineTo(jx, jy) : g.moveTo(jx, jy); });
-      if (close) g.closePath();
-      g.stroke();
-    }
-  };
-  const ell = (cx, cy, rx, ry, rot = 0, w = 2.2) => {
-    const pts = [];
-    for (let i = 0; i <= 40; i++) { const t = (i / 40) * Math.PI * 2; const x = Math.cos(t) * rx, y = Math.sin(t) * ry;
-      pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]); }
-    line(pts, w);
-  };
-  const hatch = (x0, y0, x1, y1, n = 14) => { for (let i = 0; i < n; i++) { const t = i / n; line([[x0 + (x1 - x0) * t, y0], [x0 + (x1 - x0) * t - 30, y1]], 1, 0.25); } };
-
-  // bàn nhìn chếch từ trên: mặt bàn (hình bình hành) + chân trái + khối hộc phải
-  line([[150, 210], [760, 150], [900, 260], [290, 330]], 2.6, 0.8, true);          // mặt bàn
-  line([[290, 330], [290, 360], [900, 290], [900, 260]], 2);                     // cạnh dày mặt bàn
-  line([[300, 360], [300, 640]], 2.4); line([[160, 230], [160, 520]], 1.6, 0.5);  // chân trái
-  line([[640, 318], [640, 640], [900, 600], [900, 290]], 2.4);                   // khối hộc phải (mặt trước)
-  line([[900, 290], [960, 330], [960, 640], [900, 600]], 2);                      // mặt bên
-  // 3 ngăn kéo
-  const drawerY = [[330, 430], [440, 530], [540, 630]];
-  drawerY.forEach(([a, b], i) => {
-    if (i === 0 && stage < 2) return; // hộc trên đang mở -> vẽ riêng bên dưới
-    line([[652, a + 6], [652, b - 6], [888, b - 30], [888, a - 20]], 1.8, 0.7, true);
-    line([[750, (a + b) / 2 - 8], [790, (a + b) / 2 - 12]], 3, 0.8); // tay nắm
-  });
-  hatch(905, 320, 955, 620, 10);
-  if (stage < 2) {
-    // hộc trên kéo ra phía trước
-    line([[600, 360], [600, 450], [850, 420], [850, 330]], 2.2, 0.85, true);      // mặt trước hộc
-    line([[600, 360], [652, 336], [888, 310], [850, 330]], 1.8, 0.7);              // miệng hộc
-    line([[700, 400], [745, 395]], 3, 0.8);
-    hatch(612, 368, 840, 440, 8);
-  }
-  if (stage === 0) {
-    // mèo nằm dưới chân hộc, duỗi chân trước chặn hộc
-    ell(520, 600, 120, 48, -0.08, 2.4);                     // thân
-    ell(395, 575, 46, 40, 0, 2.4);                          // đầu
-    line([[365, 548], [372, 512], [392, 540]], 2.2);        // tai trái
-    line([[405, 538], [428, 508], [432, 548]], 2.2);        // tai phải
-    line([[380, 580], [388, 585]], 2); line([[402, 580], [410, 585]], 2); // mắt nhắm
-    line([[560, 560], [600, 500], [628, 452]], 3, 0.85);    // chân duỗi lên chặn hộc
-    ell(632, 446, 14, 10, -0.6, 2.2);                       // bàn chân
-    line([[636, 610], [700, 640], [760, 620], [780, 590]], 2.6); // đuôi
-  } else if (stage === 1) {
-    // mèo cuộn tròn trong hộc: chỉ thấy đầu + tai + đuôi
-    ell(735, 352, 38, 24, -0.1, 2.2);
-    line([[712, 340], [718, 312], [734, 334]], 2.2); line([[742, 332], [758, 306], [764, 340]], 2.2);
-    line([[722, 354], [730, 358]], 2); line([[744, 352], [752, 356]], 2);
-    line([[770, 360], [810, 350], [830, 336]], 2.4);
-  } else {
-    g.font = 'italic 44px Georgia, serif'; g.fillStyle = 'rgba(58,50,44,.7)';
-    g.fillText('z z z', 820, 300);
-  }
-  g.font = 'italic 30px Georgia, serif'; g.fillStyle = 'rgba(58,50,44,.55)';
-  g.fillText('desk — concept', 60, 720);
 }

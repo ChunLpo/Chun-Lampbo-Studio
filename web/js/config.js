@@ -487,13 +487,15 @@ export const PUZZLE = {
   feedOrder: [['yellow', 3], ['red', 7], ['green', 6]],   // tờ giấy "3 7 6" trong Notebook: số lần cho ăn mỗi món
   // 3 hộp thức ăn trong cabinet (hộc trái, đáy ở y 0.51)
   food: { pos: [-1.67, 0.51, 0.3], gap: 0.3, scale: 0.22 },
-  // tranh sketch ghim trên bảng (đè lên giữa 4 nhóm giấy). images: 3 ảnh của Chun cho 3 bước
-  // [mèo chặn hộc, mèo trong hộc, hộc đóng] – để trống = tranh nét chì tạm vẽ bằng code
+  // tranh sketch trên bảng ghim (ảnh của Chun: <CLOUD>/refs/pin -> web/textures/content/pin): thay hẳn nhóm giấy trên-phải.
+  // Bấm đúng thứ tự: mèo -> mèo -> hộc. Vùng bấm tính theo px trên background (x0, y0, x1, y1 – y tính từ trên xuống)
   sketch: {
-    pos: [-1.85, 4.92, -1.13], size: [0.62, 0.465], tilt: -0.04,
-    images: [],
-    catArea: [0.25, 0.1, 0.8, 0.45],      // vùng bấm con mèo (u0, v0, u1, v1 – v tính từ dưới lên)
-    drawerArea: [0.5, 0.33, 0.92, 0.68],  // vùng bấm cái hộc (bước 2)
+    replace: 'PINBOARD_c2',
+    background: 'textures/content/pin/background.png', bgSize: [890, 609],
+    steps: [1, 2, 3, 4].map((i) => `textures/content/pin/sketch_${i}.png`),
+    at: [22, 232],                    // góc trên-trái của nét sketch trên background (px)
+    catArea: [200, 405, 410, 580],    // con mèo (bước 1, 2)
+    drawerArea: [170, 495, 405, 609], // cái hộc có mèo nằm trong (bước 3)
   },
   // góc nhìn khi zoom (né cái ghế che tầm nhìn): pos = máy quay, target = điểm nhìn
   views: {
@@ -502,5 +504,5 @@ export const PUZZLE = {
     chair: { pos: [0.3, 4.5, 5.3], target: [0.05, 1.75, 1.2] },         // bấm ghế / mèo nhảy ra nằm trên ghế (gần chính diện – tay vịn không che)
   },
   // âm thanh (tên trong sounds/sounds.json; chưa có file thì im lặng)
-  sounds: { locked: 'pin_tap', unlock: 'cabinet_open', pickup: 'pin_tap', meow: 'cat_meow', drawerClose: 'drawer_close' },
+  sounds: { locked: 'pin_tap', unlock: 'cabinet_open', pickup: 'pin_tap', sketchCat: 'sketch_cat', sketchDrawer: 'sketch_drawer' },  // sketch_*: tiếng TẠM
 };

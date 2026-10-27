@@ -155,4 +155,8 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - "3 7 6" = SỐ LẦN cho ăn mỗi món: vàng 3, đỏ 7, xanh 6 (theo thứ tự). Sai → đếm lại. Đúng hết → `cat.celebrate()` (TẠM, chờ hoạt ảnh meme).
 - Mở cabinet / ngăn kéo -> máy quay tự zoom vào trong (góc né ghế, PUZZLE.views); mèo ra ghế -> máy quay theo. Bấm ghế = zoom ghế
   (ghế "nhường" cú bấm cho vật ngay phía sau).
+- Tranh sketch (2026-10-27): ảnh của Chun `<CLOUD>\refs\pin` (background.png = nhóm giấy trên-phải đã thay tấm bản đồ bằng ảnh trống;
+  Group 1–4 = 4 bước) → `web/textures/content/pin/`. Gỡ hẳn PINBOARD_c2, thay bằng 1 tấm phẳng (background + nét sketch multiply).
+  Thứ tự: bấm mèo → bấm mèo → bấm hộc. Chỉ vùng mèo / hộc bấm được (px trên background, PUZZLE.sketch.catArea / drawerArea).
+  Tiếng TẠM: sounds/sketch_cat.mp3 (bản sao pin_rustle), sketch_drawer.mp3 (bản sao drawer_close) – Chun ghi đè file để thay.
 - Chờ Chun: 3 ảnh sketch thật (`PUZZLE.sketch.images`), model chìa khoá + 3 món ăn thật, hoạt ảnh meme, âm thanh mèo.

@@ -26,6 +26,8 @@
 
     "pin_rustle":    { "file": "pin_rustle.mp3",    "volume": 0.2,  "pitchJitter": 0.1,  "group": "pinboard" },
     "pin_tap":       { "file": "pin_tap.mp3",       "volume": 0.5,  "pitchJitter": 0.06, "group": "pinboard" },
+    "sketch_cat":    { "file": "sketch_cat.mp3",    "volume": 0.45, "pitchJitter": 0.08, "group": "pinboard", "_note": "TẠM (bản sao pin_rustle) – Chun thay file: bấm con mèo trong tranh sketch" },
+    "sketch_drawer": { "file": "sketch_drawer.mp3", "volume": 0.45, "pitchJitter": 0.05, "group": "pinboard", "_note": "TẠM (bản sao drawer_close) – Chun thay file: bấm cái hộc trong tranh sketch" },
 
     "drawer_open":   { "file": "drawer_open.mp3",   "volume": 0.4,  "pitchJitter": 0.06, "group": "drawers" },
     "drawer_close":  { "file": "drawer_close.mp3",  "volume": 0.4,  "pitchJitter": 0.06, "group": "drawers" },

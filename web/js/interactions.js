@@ -78,7 +78,7 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
     ] : []),
     // mini game con mèo (js/puzzle.js): tranh sketch trên bảng ghim + 3 hộp thức ăn trong cabinet
     ...(puzzle ? [
-      { names: ['PUZZLE_sketch'], label: 'Old sketch', click: (o, hit) => (pinView === o && !flying ? puzzle.sketchClick(hit?.uv) : openPinGroup(o)) },
+      { names: ['PUZZLE_sketch'], label: (o) => (pinView === o ? (puzzle.state.sketch <= 1 ? 'Poke the cat' : 'Close the drawer') : 'Old sketch'), click: (o, hit) => (pinView === o && !flying ? puzzle.sketchClick(hit?.uv) : openPinGroup(o)) },
       { names: ['PUZZLE_food_yellow', 'PUZZLE_food_red', 'PUZZLE_food_green'], label: 'Cat food', click: (o) => puzzle.takeFood(o) },
       { names: ['CHAIR_root'], label: 'Chair', yield: true, click: (o) => viewSpot(PUZZLE.views.chair, o) },
     ] : []),
@@ -218,8 +218,10 @@ export function createInteractions({ room, rig, mood, renderer, scene, shadows, 
       }
       hovered = target;
     }
-    renderer.domElement.style.cursor = target && !p.item.decor ? 'pointer' : '';
-    if (target && p?.item && !p.item.decor) {
+    // đang zoom sát tranh sketch: chỉ con mèo / cái hộc (đúng bước) mới bấm được -> chỗ khác không hiện bàn tay / chữ
+    const deadSketch = target && puzzle && target === N.PUZZLE_sketch && pinView === target && !flying && !puzzle.sketchHot(p.hit?.uv);
+    renderer.domElement.style.cursor = target && !p.item.decor && !deadSketch ? 'pointer' : '';
+    if (target && p?.item && !p.item.decor && !deadSketch) {
       hint.textContent = typeof p.item.label === 'function' ? p.item.label(target) : p.item.label;
       hint.style.left = ev.clientX + 'px';
       hint.style.top = ev.clientY + 'px';
