@@ -90,8 +90,17 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   (ffmpeg 7.1 có NVENC ở `tools\ffmpeg`, contact sheet ở `contact_sheets\<dự án>`).
 - Quét video: `Marketing\video_pipeline\scripts\video_scan.py <thư mục> --project <tên>` (Python uv 3.12, chạy `-I`)
   → `library/video_index/videos.csv`. ~3 giây/clip, không tốn token.
+- Dọn clip (Chun duyệt 2026-10-27: tăng tốc x3, cắt app khác + đoạn đứng yên, GHI ĐÈ gốc):
+  `video_pipeline\scripts\clean_recording.py <clip> --replace`, chạy bằng Python Blender (`H:\setup\blender 5.2\5.2\python\bin\python.exe -I`, có numpy).
+  Nhận Photoshop qua thanh menu trên + thanh công cụ trái; đứng yên = canvas không đổi ≥3 s. Gắn tag `chun_clean_v1` → chạy lại tự bỏ qua.
+  EDL ở `video_pipeline/edit_lists/`. Tốc độ ~2–3% thời lượng clip (GPU). Kết quả HEVC rất nhẹ (38 ph → 4,6 ph, 1,7 GB → 20 MB).
 - Clip OBS quay toàn màn hình 1280×720, canvas nhỏ + có Discord/YouTube → phải cắt trước khi đăng; ảnh tĩnh lấy từ file gốc.
 - Báo trước Chun khi việc nào tốn nhiều token (vd đọc hàng chục ảnh).
+- **Chun Studio Panel** (plugin Photoshop UXP, 2026-10-28): `Marketing\video_pipeline\ps_recorder\` (README hướng dẫn).
+  Ghi timelapse theo nét (so `activeHistoryState`, `imaging.getPixels` 2048 px) → `G:\ChunStudioOps_media\timelapse\<tranh>\frames`;
+  `watcher.py` (chạy ẩn bằng `start_watcher.vbs`) ghép mỗi 1000 ảnh (NVENC, kiểm tra đủ khung mới xoá, giữ 1 đoạn dự phòng),
+  FINISH → master.mp4 + ảnh quá trình + Shorts 45 s + 16:9 → `Marketing\exports\<tranh>\process`; jobs xuất MXH/crop.
+  Watcher đã thử với dữ liệu giả; plugin CHƯA thử trong Photoshop thật. Để sau: kiểm tra value, cờ NDA, nhắc nghỉ, đóng gói .ccx.
 - **Thư mục có "NDA" trong tên = bảo mật mặc định** (Chun 2026-10-27): không xem/crop/đăng/tải lên. Quy tắc: `Marketing\config\rights_rules.md`.
 - Artwork 2025 đã phân loại (A/B/C/NDA): `Marketing\library\artwork_index\artwork_2025.csv`; kế hoạch 2026 nháp trên Notion (trang con của hub).
   Xem tranh rẻ: `Marketing\library\scripts\art_overview.ps1 -List <txt "nhãn|đường dẫn"> -Out <jpg>` (ffmpeg đọc được cả PSD) → xem 1 ảnh lưới thay vì từng ảnh.
