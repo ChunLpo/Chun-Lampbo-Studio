@@ -24,6 +24,9 @@ SRC = os.path.join(CLOUD, "refs", "fbx_Cat", "LazyCat_anim.fbx")
 OUT = os.path.join(ROOT, "web", "models", "cat.glb")
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 PREVIEW = argv[argv.index("--preview") + 1] if "--preview" in argv else None
+if "--out" in argv:  # xuất ra chỗ khác (không đụng web/models/cat.glb)
+    OUT = argv[argv.index("--out") + 1]
+BLEND = argv[argv.index("--blend") + 1] if "--blend" in argv else None  # tạo file .blend cho Chun làm animation
 LENGTH = 5.7  # chiều dài mèo sau khi chuẩn hoá (đơn vị Blender)
 
 # tên clip: (khung đầu, khung cuối, lặp?) – khung theo dải gốc. Clip lặp được dò lại điểm nối ±SEARCH khung.
@@ -214,6 +217,8 @@ bpy.ops.export_scene.gltf(
 print("CAT ->", OUT, os.path.getsize(OUT) // 1024, "KB")
 if "--check" in argv:
     exec(open(argv[argv.index("--check") + 1]).read())
+if BLEND:  # file làm animation: nhóm xương, clip "win" trống, video tham chiếu, camera, ghi chú (scripts/cat_blend_prep.py)
+    exec(open(os.path.join(ROOT, "scripts", "cat_blend_prep.py"), encoding="utf-8").read())
 
 # ---------- ảnh kiểm tra từng clip (tuỳ chọn) ----------
 if PREVIEW:
