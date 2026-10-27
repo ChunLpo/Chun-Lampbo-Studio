@@ -8,6 +8,9 @@ ghi chú (Note/cat-anim-guide.md -> Text "HUONG_DAN").
 """
 import shutil
 
+if os.path.exists(BLEND) and "--force" not in argv:  # KHÔNG ghi đè file Chun đang làm animation
+    raise SystemExit(f"Đã có {BLEND} – Chun có thể đang làm animation trong đó. Muốn tạo lại từ đầu: thêm --force")
+
 # ---------- tên + màu xem trong viewport ----------
 arm.name = "CatRig"
 arm.data.name = "CatRig"
