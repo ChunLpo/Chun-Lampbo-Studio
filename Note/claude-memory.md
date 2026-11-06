@@ -95,7 +95,7 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Nhận Photoshop qua **logo "Ps" xanh góc trên trái** (≥10 px xanh); đứng yên = canvas không đổi ≥3 s. Gắn tag `chun_clean_v1` → chạy lại tự bỏ qua.
   BÀI HỌC (2026-11-06): bản đầu so vùng giao diện → nhận nhầm cảnh PS là app khác; 2 clip Điêu Thuyền
   (02-05 20-44-08, 02-06 21-01-57) đã bị cắt quá tay và ghi đè, không khôi phục được. Luôn thử phân tích trên 2–3 clip khác ngày trước khi ghi đè hàng loạt.
-  Chạy cả thư mục: `clean_folder.ps1 -Folder <dir>` qua Start-Process (tiến trình riêng, không chết khi phiên chat đóng). Log: `logs/clean_folder.log`.
+  Chạy cả thư mục: `clean_folder.ps1 -Folder <dir>` qua `Invoke-CimMethod Win32_Process Create` (Start-Process vẫn bị tắt theo phiên chat; WMI thì không). Log: `logs/clean_folder.log`.
   EDL ở `video_pipeline/edit_lists/`. Tốc độ ~2–3% thời lượng clip (GPU). Kết quả HEVC rất nhẹ (38 ph → 4,6 ph, 1,7 GB → 20 MB).
 - Clip OBS quay toàn màn hình 1280×720, canvas nhỏ + có Discord/YouTube → phải cắt trước khi đăng; ảnh tĩnh lấy từ file gốc.
 - Báo trước Chun khi việc nào tốn nhiều token (vd đọc hàng chục ảnh).
