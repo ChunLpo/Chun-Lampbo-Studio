@@ -95,7 +95,8 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Nhận Photoshop qua **logo "Ps" xanh góc trên trái** (≥10 px xanh); đứng yên = canvas không đổi ≥3 s. Gắn tag `chun_clean_v1` → chạy lại tự bỏ qua.
   BÀI HỌC (2026-11-06): bản đầu so vùng giao diện → nhận nhầm cảnh PS là app khác; 2 clip Điêu Thuyền
   (02-05 20-44-08, 02-06 21-01-57) đã bị cắt quá tay và ghi đè, không khôi phục được. Luôn thử phân tích trên 2–3 clip khác ngày trước khi ghi đè hàng loạt.
-  Chạy cả thư mục: `clean_folder.ps1 -Folder <dir>` qua `Invoke-CimMethod Win32_Process Create` (Start-Process vẫn bị tắt theo phiên chat; WMI thì không). Log: `logs/clean_folder.log`.
+  Chạy cả thư mục: `clean_folder.ps1 -Folder <dir>` qua `Invoke-CimMethod Win32_Process Create` (Start-Process vẫn bị tắt theo phiên chat; WMI thì không). Log: `logs/clean_folder.log`. Nhiều thư mục: `clean_queue.ps1 -Patterns '*thuy*','*knight*'`.
+  LỖI ĐÃ SỬA 2026-11-07: ffmpeg do Python gọi bị TREO (0 byte, không lỗi) khi dùng chung stdin/stdout/stderr với cửa sổ cha, và 1 lệnh ghi 2 file raw cũng treo → giờ `run_ff()` tách stdin/stdout, stderr ghi ra file, mỗi output 1 lệnh. Clip treo cũ phải kill hết trước khi chạy lại (2 tiến trình ghi cùng cv.raw sẽ kẹt nhau).
   EDL ở `video_pipeline/edit_lists/`. Tốc độ ~2–3% thời lượng clip (GPU). Kết quả HEVC rất nhẹ (38 ph → 4,6 ph, 1,7 GB → 20 MB).
 - Clip OBS quay toàn màn hình 1280×720, canvas nhỏ + có Discord/YouTube → phải cắt trước khi đăng; ảnh tĩnh lấy từ file gốc.
 - Báo trước Chun khi việc nào tốn nhiều token (vd đọc hàng chục ảnh).
