@@ -77,8 +77,11 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - KHÔNG tự đăng/gửi/tương tác; mọi bài cần Chun duyệt. Ngân sách ≤ 1.000.000 VND/tháng.
 - Buffer: org "My organization" (Free: 3 kênh, 10 bài hẹn giờ), chưa nối kênh (2026-10-26).
 - **Notion = "Chun Studio OS"** (homepage id 405f16be3dd681fda050e3b7efe1c100; tái cấu trúc 2026-11-08, tên tiếng Anh).
-  Đọc trang con **Rules for AI** trước khi làm. Chỉ 5 database + 1 trang Content, KHÔNG tạo database/dashboard mới khi chưa hỏi Chun:
+  Đọc trang con **Rules for AI** trước khi làm. Chỉ 6 database + 1 trang Content, KHÔNG tạo database/dashboard mới khi chưa hỏi Chun:
   · **Projects** (Type: Art / Content / Side Project / IP; Source = dự án vẽ gốc của Content) — việc nhỏ = checklist trong trang.
+  · **Artworks** (ds d06f535a-8c5a-41d3-91b6-aa0c13adbd77; Chun muốn "mỗi project có database tranh riêng" 2026-11-08):
+    1 DB chung, mỗi tranh 1 dòng nối về Project; trong trang project có gallery lọc theo project (AOV, The Last Cathedral).
+    Project Art mới → thêm linked gallery lọc Project = trang đó. Cột: Status (Idea/Sketch/Painting/Done/Posted), Rights (Public/Ask client/NDA), Image, Folder (đường dẫn + mã A25-xx/A26-xx).
     Trong trang project: Web Content (project Portfolio Website 3D), Faith Horror Bible + Characters (project The Last Cathedral).
   · **Content** (trang) chứa DB **Social Posts** (cũ "Quy trình Nội dung") + view Calendar/Timeline; bài nối về Project.
   · **Research** (gộp studio 76+5, ICP, Career Strategy 00–10, quyết định, template outreach; lọc theo Type).
