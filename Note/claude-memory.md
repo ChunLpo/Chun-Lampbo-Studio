@@ -58,7 +58,7 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 
 ## Nội dung web theo Notion "Web Content" (2026-10-27)
 
-- Nguồn chuẩn: Notion DB "Web Content" (trong hub Command Center). Tên thương hiệu: **Chun Lampbo** (không dùng "Chun Studio").
+- Nguồn chuẩn: Notion DB "Web Content" (id e17773db61b04870b35a55c4a08a17bf, nằm trong trang project "Portfolio Website 3D"). Tên thương hiệu: **Chun Lampbo** (không dùng "Chun Studio").
   Chữ chép NGUYÊN VĂN vào `web/js/content.js` (BOOKS, SELECTED_WORKS, WORKS, PINBOARD) – sửa Notion trước rồi chép lại.
 - Ảnh tranh: `scripts/19_portfolio_images.ps1` (danh sách nguồn, bỏ NDA) -> `web/textures/content/works/`. Chun cho dùng tranh casual (Game Art & UI).
 - Loading "The Lamp Breathes": `web/js/loader.js` + CSS `.loader` (CHUN/BO tắt, LAMP sáng rồi tắt cuối).
@@ -76,15 +76,21 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Audit + kế hoạch: `docs/00_audit_va_ke_hoach.md`. Chun kéo ảnh vào `00_inbox/`.
 - KHÔNG tự đăng/gửi/tương tác; mọi bài cần Chun duyệt. Ngân sách ≤ 1.000.000 VND/tháng.
 - Buffer: org "My organization" (Free: 3 kênh, 10 bài hẹn giờ), chưa nối kênh (2026-10-26).
-- Notion (đã nối 2026-10-27): hub "Chun Studio OS — Command Center" (id 405f16be3dd681fda050e3b7efe1c100)
-  = nơi duyệt chính, đọc trước khi làm. Có trang "Client Positioning & ICP v1": kênh chính LinkedIn + ArtStation,
-  khách: studio indie/AA fantasy + publisher nhỏ/vừa. Mỗi bảng có cột trùng EN/VN ("X" và "X 1") → đang điền cả hai, chờ Chun quyết gộp.
-  Thêm mục mới ở trạng thái Draft/Needs Owner Review, không bao giờ Approved.
+- **Notion = "Chun Studio OS"** (homepage id 405f16be3dd681fda050e3b7efe1c100; tái cấu trúc 2026-11-08, tên tiếng Anh).
+  Đọc trang con **Rules for AI** trước khi làm. Chỉ 5 database + 1 trang Content, KHÔNG tạo database/dashboard mới khi chưa hỏi Chun:
+  · **Projects** (Type: Art / Content / Side Project / IP; Source = dự án vẽ gốc của Content) — việc nhỏ = checklist trong trang.
+    Trong trang project: Web Content (project Portfolio Website 3D), Faith Horror Bible + Characters (project The Last Cathedral).
+  · **Content** (trang) chứa DB **Social Posts** (cũ "Quy trình Nội dung") + view Calendar/Timeline; bài nối về Project.
+  · **Research** (gộp studio 76+5, ICP, Career Strategy 00–10, quyết định, template outreach; lọc theo Type).
+  · **Brainstorm** (Raw/Reference/Exploring/Selected/Rejected/Archived). · **AI Handoff** (brief/kết quả trong thân trang).
+  Không có DB Tasks (Chun bỏ). Đã xoá vào Trash: Lampbo OS cũ, Job Research 2025, CRM, Chiến lược & Quyết định, Hàng chờ Tài sản…
+  Backup: `Marketing\backups\notion_2026-11-08\backup.md`. Mục AI thêm mới: trạng thái Draft/Raw/Researching, không bao giờ Approved.
+  Gói Notion Free: giới hạn truy vấn SQL mỗi giờ → dùng view mode khi bị chặn.
 - Kho video vẽ: `D:\Recording Art` + `E:\Recording` (~398 GB, 98 mp4; D: gần đầy). Artwork: `F:\CHUN\1. ARTWORK`.
   Chun muốn: làm content từ clip rồi XOÁ để giải phóng (luôn hỏi lại trước khi xoá).
 - **Quyền đăng:** thư mục artwork nào Chun KHÔNG ghi chú NDA = đã được đăng công khai, dùng được (2026-10-27).
   Điêu Thuyền Nhật Nguyệt = splash Garena Liên Quân VN (`F:\CHUN\1. ARTWORK\2025\2025_working\AOV\dieuthuyen`);
-  ảnh xuất ở `Marketing\exports\dieuthuyen\`, bài D1/D2/D4/D6 trên Notion "Quy trình Nội dung" chờ duyệt.
+  ảnh xuất ở `Marketing\exports\dieuthuyen\`, bài D1/D2/D4/D6 trên Notion "Social Posts" (trang Content) chờ duyệt.
 - Xuất ảnh bằng ffmpeg: ảnh xám + màu lẫn nhau → thêm `format=yuvj444p` (nếu không lưới tile bị reset).
 - **Không cài/lưu gì vào ổ C** (Chun dặn 2026-10-27). File nặng + công cụ ở `G:\ChunStudioOps_media`
   (ffmpeg 7.1 có NVENC ở `tools\ffmpeg`, contact sheet ở `contact_sheets\<dự án>`).
