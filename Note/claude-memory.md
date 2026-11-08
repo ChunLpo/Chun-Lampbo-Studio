@@ -80,7 +80,9 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
   Đọc trang con **Rules for AI** trước khi làm. Chỉ 6 database + 1 trang Content, KHÔNG tạo database/dashboard mới khi chưa hỏi Chun:
   · **Projects** (Type: Art / Content / Side Project / IP; Source = dự án vẽ gốc của Content) — việc nhỏ = checklist trong trang.
   · **Artworks** (ds d06f535a-8c5a-41d3-91b6-aa0c13adbd77; Chun muốn "mỗi project có database tranh riêng" 2026-11-08):
-    1 DB chung, mỗi tranh 1 dòng nối về Project; trong trang project có gallery lọc theo project (AOV, The Last Cathedral).
+    1 DB chung, mỗi tranh 1 dòng nối về Project; trong trang project có gallery lọc theo project.
+    Đã nhập 31 tranh (index 2025/2026, bỏ NDA) vào: AOV Splash Series, Original Work, Fan Art, Book Covers, Client Work (LOOM: chờ Chun xác nhận khách/cá nhân),
+    Casual Portfolio & Studio Tests (test = Rights "Ask client"), Studies, Shelby Duck — Mascot (Type IP), The Last Cathedral (trống). Bỏ qua collage 2025 recap.
     Project Art mới → thêm linked gallery lọc Project = trang đó. Cột: Status (Idea/Sketch/Painting/Done/Posted), Rights (Public/Ask client/NDA), Image, Folder (đường dẫn + mã A25-xx/A26-xx).
     Trong trang project: Web Content (project Portfolio Website 3D), Faith Horror Bible + Characters (project The Last Cathedral).
   · **Content** (trang) chứa DB **Social Posts** (cũ "Quy trình Nội dung") + view Calendar/Timeline; bài nối về Project.
