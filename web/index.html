@@ -64,6 +64,8 @@
   </div>
   <!-- hiện chữ ngay (không chờ tải thư viện 3D); phần còn lại của màn chờ: js/loader.js -->
   <script>requestAnimationFrame(() => setTimeout(() => document.getElementById('loader').classList.add('reveal'), 80));</script>
+  <!-- mở thẳng file (file:///) thì trình duyệt chặn tải model -> báo cách mở đúng -->
+  <script>if (location.protocol === 'file:') document.querySelector('.loader-msg').textContent = 'Double-click Mo_web.bat to open – the 3D room cannot load from file:///';</script>
 
   <div class="hint" id="hint"></div>
 
