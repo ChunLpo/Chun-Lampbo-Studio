@@ -49,6 +49,7 @@ export const CAMERA = {
   bounds: { min: [-7.3, 0.5, -50], max: [9.4, 7.6, 50] },
   focusFill: 0.62,      // khi zoom vào vật: vật chiếm ~62% khung hình
   screenFill: 0.98,     // Wacom / iPad: màn hình gần kín khung hình (1 = chạm mép)
+  pinGroupFill: 0.85,   // bảng ghim: bấm 1 nhóm giấy -> nhóm chiếm ~85% khung hình
   focusMin: 1.2,        // gần nhất (đơn vị cảnh)
   flatTilt: 0.35,
   // mở trang: máy quay trôi từ xa vào góc mặc định
@@ -452,4 +453,69 @@ export const NAV = {
   about: { action: 'pinboard' },                       // bảng ghim = About (5 tờ ghi chú, Notion "Pinboard — About")
   contact: { action: 'monitor', window: 'chrome' },
   notebook: { action: 'notebook' },                    // nút Notebook cố định (góc dưới trái)
+};
+
+// Con mèo (js/cat.js, models/cat.glb = LazyCat từ refs/fbx_Cat – scripts/21_cat_lazy.py; bản tạm cũ: 19_cat_placeholder.py)
+// Vị trí = toạ độ thế giới (đơn vị cảnh ~ 30 cm). yaw: hướng mặt mèo (0 = sang phải, 3.14 = sang trái)
+export const CAT = {
+  model: 'models/cat.glb',
+  scale: 0.17,                                  // mèo dài ~5.7 (scripts/21_cat_lazy.py) -> ~1.0 (mèo con mũm mĩm ≈ 30 cm) – vừa lòng ngăn kéo
+  drawer: 'desk_drawer_1',                       // ngăn kéo TRÊN CÙNG: mèo ngủ trong đó lúc đầu
+  inDrawer: { pos: [1.36, 1.8, 0.18], yaw: -1.57 }, // đáy ngăn ~1.75; mặt hướng ra ngoài (về phía người xem). yaw: 0 = mặt nhìn +X (sang phải), -1.57 = nhìn ra trước
+  chair: { pos: [0.1, 1.46, 1.15], yaw: -2.0 },  // trên mặt ghế, ra trước mép bàn (z 0.87) -> đứng 2 chân không bị mặt bàn cắt; mặt chéo 3/4 về người xem (đầu lọt khe giữa lưng ghế và tay vịn)
+  bowl: null,                                    // (bỏ bát ăn – mini game cho ăn từ khay đồ, js/puzzle.js) cũ: [1.55, 0, 2.0]
+  treatTime: 1.1,                                // ăn 1 miếng từ khay bao lâu (giây)
+  partyTime: 7,                                  // ăn mừng bao lâu (giây) – tạm, chờ hoạt ảnh meme
+  eatGap: 0.5,                                   // mèo đứng cách bát bao xa khi ăn
+  eatTime: 4,                                    // ăn bao lâu (giây)
+  sleepAfter: 25,                                // nằm trên ghế bao lâu không ai chơi thì ngủ (giây)
+  jumpArc: 0.45,                                 // độ cao cú nhảy
+  jumpSpeed: 0.9,                                // tốc độ clip Jump (nhỏ = chậm)
+  stretchSpeed: 0.85,                            // tốc độ vươn vai
+  shadowSize: 1.0,
+  // màu theo tên vật liệu (x ánh sáng phòng). LazyCat chưa có texture gốc (cat1_v3.png) -> tô màu phẳng
+  colors: { Fur: [0.09, 0.085, 0.09], Eye: [0.85, 0.7, 0.25], Grey: [0.035, 0.032, 0.036], White: [0.6, 0.58, 0.55], Pink: [0.7, 0.38, 0.42] },
+  // mắt (vẽ bằng shader – js/cat.js eyeMaterial): material = tên vật liệu khối mắt trong cat.glb
+  eye: { material: 'Eye', iris: [0.62, 0.36, 0.02], rim: [0.2, 0.1, 0.01], pupil: [0.25, 0.37], out: 0.25, up: 0.0, shine: 1.0 },
+  flatShading: false,                            // tô góc cạnh (mèo low-poly cũ = true; LazyCat mịn = false)
+  jumpTime: 0.55,                                // thời gian bay khi nhảy (mèo không có clip Jump)
+  petClips: ['HeadBump', 'Groom', 'Reach'],      // bấm mèo: chọn ngẫu nhiên 1 động tác có trong cat.glb (HeadBump = dụi đầu, Chun làm sau). Bỏ Swat (vả = giận)
+  // clip 'Jump' (khi Chun làm trong cat_anim.blend): khung cất cánh / chạm đất (24 fps) để khớp đường bay
+  jumpClip: { takeoff: 12, land: 24, speed: 1 },
+  // lớp "sống động" cộng sau animation (js/cat.js updateLife)
+  life: {
+    lookMax: 55, lookHold: 1.6, lookSpeed: 4,   // nhìn theo chuột: góc tối đa (độ), nhìn thêm bao lâu sau khi chuột dừng, độ nhanh quay đầu
+    blink: 0.2, slowBlink: 0.9, blinkGap: [2.5, 6], // chớp mắt (giây): thường / chậm ("thương"), khoảng cách giữa 2 lần
+    earTwitch: 0.45,                            // giật tai (radian)
+    tailFlick: 0.06, tailLash: 0.35,            // vẫy chóp đuôi thường / quất khi khó chịu
+    turnSpeed: 3.2,                             // xoay người (radian / giây)
+    aimTime: 0.35, crouchTime: 0.55, crouch: 0.16, wiggle: 0.07, // trước khi nhảy: nhìn chỗ đáp, khom, độ khom, lắc mông
+  },
+  bowlColor: [0.78, 0.36, 0.3],
+  foodColor: [0.58, 0.38, 0.22],
+};
+
+// Mini game "Bí ẩn con mèo" (js/puzzle.js) – NHÁNH THỬ NGHIỆM. Toạ độ = thế giới (đơn vị cảnh ~ 30 cm)
+export const PUZZLE = {
+  feedOrder: [['yellow', 2], ['red', 1], ['green', 3]],   // số lần cho ăn mỗi món, theo thứ tự (tờ giấy trong Notebook tự lấy số + màu từ đây)
+  // 3 hộp thức ăn trong cabinet (hộc trái, đáy ở y 0.51)
+  food: { pos: [-1.67, 0.51, 0.3], gap: 0.3, scale: 0.22 },
+  // tranh sketch trên bảng ghim (ảnh của Chun: <CLOUD>/refs/pin -> web/textures/content/pin): thay hẳn nhóm giấy trên-phải.
+  // Bấm đúng thứ tự: mèo -> mèo -> hộc. Vùng bấm tính theo px trên background (x0, y0, x1, y1 – y tính từ trên xuống)
+  sketch: {
+    replace: 'PINBOARD_c2',
+    background: 'textures/content/pin/background.png', bgSize: [890, 609],
+    steps: [1, 2, 3, 4].map((i) => `textures/content/pin/sketch_${i}.png`),
+    at: [22, 232],                    // góc trên-trái của nét sketch trên background (px)
+    catArea: [200, 405, 410, 580],    // con mèo (bước 1, 2)
+    drawerArea: [170, 495, 405, 609], // cái hộc có mèo nằm trong (bước 3)
+  },
+  // góc nhìn khi zoom (né cái ghế che tầm nhìn): pos = máy quay, target = điểm nhìn
+  views: {
+    cabinet: { pos: [-1.95, 1.7, 2.7], target: [-1.67, 0.8, 0.2] },      // mở hộc trái -> nhìn vào trong thấy 3 hộp thức ăn
+    drawerOffset: [0.33, 1.55, 2.45],                                     // mở hộc phải: máy quay = tâm ngăn kéo + độ lệch này
+    chair: { pos: [0.3, 4.5, 5.3], target: [0.05, 1.75, 1.2] },         // bấm ghế / mèo nhảy ra nằm trên ghế (gần chính diện – tay vịn không che)
+  },
+  // âm thanh (tên trong sounds/sounds.json; chưa có file thì im lặng)
+  sounds: { locked: 'pin_tap', unlock: 'cabinet_open', pickup: 'pin_tap', sketchCat: 'sketch_cat', sketchDrawer: 'sketch_drawer' },  // sketch_*: tiếng TẠM
 };

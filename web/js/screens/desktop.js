@@ -16,18 +16,22 @@ const BLENDER_SVG = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" 
 const CLOSE_SVG = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#2e2a26" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const EYE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e2a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e2a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.7"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s4 6 10 6a9.6 9.6 0 0 0 5.4-1.6"/></svg>';
+// chìa khoá (mini game con mèo): bấm được nhưng KHÔNG có hiệu ứng / tiếng khi rê chuột
+const KEY_SVG = '<svg width="120" height="120" viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="32" r="12" fill="none" stroke="#f4ead5" stroke-width="6"/><path d="M32 32h26M50 32v9M43 32v6" stroke="#f4ead5" stroke-width="6" stroke-linecap="round"/></svg>';
+const RED_FOLDER = (w = 96, h = 78) => `<svg width="${w}" height="${h}" viewBox="0 0 72 58" aria-hidden="true"><path d="M4 10a4 4 0 0 1 4-4h18l6 6h32a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#94302a"/><path d="M4 22a4 4 0 0 1 4-4h56a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c9473c"/><rect x="30" y="30" width="12" height="10" rx="2" fill="#f4ead5"/><path d="M32 30v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#f4ead5" stroke-width="2.4"/></svg>`;
 const ARROW = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2e2a26" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d === 'l' ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6'}"/></svg>`;
 
 // màu cửa sổ theo Style guide
 const WIN_COLOR = {
   works: ['#e8b85c', '#b98a33'], gallery: ['#d99a9a', '#ad6d6d'], art: ['#3d5a4c', '#263b31'],
-  ps: ['#7fa3c9', '#5a7ea3'], bl: ['#e07a52', '#b4552f'], chrome: ['#9db69a', '#6f8c6c'],
+  ps: ['#7fa3c9', '#5a7ea3'], bl: ['#e07a52', '#b4552f'], chrome: ['#9db69a', '#6f8c6c'], lock: ['#5e1414', '#340808'], // Private: đỏ tối, chữ trắng – trông "nguy hiểm"
 };
 
 export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
   const root = Object.assign(document.createElement('div'), { className: 'dk' });
   const S = { win: null, cat: null, art: 0, step: 0, proj: 0, psOff: new Set(), stage: null, nb: false, nbTab: 'milestones',
-    form: { email: '', sending: false, sent: false, error: '' } };
+    form: { email: '', sending: false, sent: false, error: '' },
+    keyTaken: false, passErr: 0 }; // mini game con mèo: chìa khoá đã lấy chưa / số lần nhập sai mật khẩu
   let active = false;
 
   // ---- màn hình khi nhìn từ xa: chụp chính giao diện desktop (html2canvas) dán lên màn hình 3D ----
@@ -86,7 +90,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
   // title = HTML đã an toàn (chuỗi từ config đã esc trước khi truyền vào)
   function frame(id, title, body, extra = '') {
     const [c, sh] = WIN_COLOR[id];
-    const aria = { works: 'Selected Works', gallery: 'Gallery', art: 'Artwork', ps: 'Photoshop', bl: 'Blender', chrome: 'Chrome' }[id];
+    const aria = { works: 'Selected Works', gallery: 'Gallery', art: 'Artwork', ps: 'Photoshop', bl: 'Blender', chrome: 'Chrome', lock: 'Private folder' }[id];
     return `<section class="dk-win${pop ? ' pop' : ''}" style="background:${c};box-shadow:0 10px 0 ${sh},0 30px 50px rgba(0,0,0,.45)" aria-label="${aria}">
       <div class="dk-bar"><i style="background:${sh}"></i><i style="background:${sh}"></i><i style="background:${sh}"></i>
         <div class="dk-title">${title}</div>
@@ -106,6 +110,18 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
           <strong>${esc(c.name)}</strong><small>${c.items.length} work${c.items.length > 1 ? 's' : ''}</small>
           <p class="dk-catcopy">${esc(c.copy)}</p>
           <span class="dk-cta" style="background:${c.color};box-shadow:0 4px 0 ${c.shade}">${esc(c.cta)} ${ARROW('r')}</span></button>`).join('')}</div></div>`);
+    },
+    // folder đỏ "Private": màn hình mật khẩu. Số trong Notebook KHÔNG phải mật khẩu – bấm icon chìa khoá mới lấy được chìa
+    lock() {
+      return frame('lock', 'Private', `<div class="dk-body dk-lock">
+        ${S.keyTaken ? '<span class="dk-keyicon gone"></span>' : `<span class="dk-keyicon" data-key>${KEY_SVG}</span>`}
+        <span class="dk-warn">⚠ RESTRICTED</span>
+        <h2>Password</h2>
+        <form class="dk-pass${S.passErr ? ' err' : ''}" data-pass novalidate>
+          <input name="pass" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="• • •" aria-label="Password">
+          <button type="submit" class="dk-btn">Unlock</button>
+        </form>
+        <p class="dk-passmsg">${S.passErr ? 'Wrong password.' : '&nbsp;'}</p></div>`);
     },
     gallery() {
       const c = catOf(S.cat);
@@ -182,7 +198,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
     },
   };
 
-  const ACTIVE_LABEL = { works: 'Selected Works', gallery: () => catOf(S.cat).name, art: 'Viewer', ps: 'Photoshop', bl: 'Blender', chrome: 'Chrome' };
+  const ACTIVE_LABEL = { works: 'Selected Works', gallery: () => catOf(S.cat).name, art: 'Viewer', ps: 'Photoshop', bl: 'Blender', chrome: 'Chrome', lock: 'Private' };
 
   let pop = false, lastWin = null, lastNb = false;
   // đếm 4 ứng dụng đã mở (Selected Works, Photoshop, Blender, Chrome) -> đủ 4 thì báo 1 lần ('desk:allapps')
@@ -217,6 +233,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
         <button type="button" class="dk-icon" data-go="ps"><span class="dk-tile dk-ps" style="background:#23344a;box-shadow:0 8px 0 #152234">Ps</span>Photoshop</button>
         <button type="button" class="dk-icon" data-go="bl"><span class="dk-tile" style="background:#e07a52;box-shadow:0 8px 0 #b4552f">${BLENDER_SVG(62)}</span>Blender</button>
         <button type="button" class="dk-icon" data-go="chrome"><span class="dk-tile dk-cream"><span class="chromelogo" style="width:66px;height:66px"></span></span>Contact</button>
+        <button type="button" class="dk-icon dk-private" data-go="lock"><span class="dk-tile" style="background:#5e1414;box-shadow:0 8px 0 #340808">${RED_FOLDER(70, 56)}</span>Private</button>
       </nav>
       ${S.nb ? '' : `<button type="button" class="dk-note" data-nb><strong>Notebook</strong><span>${found} of ${total} found<br>Open the menu</span></button>`}
       ${S.win ? WIN[S.win]() : ''}
@@ -228,6 +245,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
         <button type="button" class="dk-pin dk-ps" data-go="ps" aria-label="Photoshop" style="background:#23344a;box-shadow:0 5px 0 #152234">Ps</button>
         <button type="button" class="dk-pin" data-go="bl" aria-label="Blender" style="background:#e07a52;box-shadow:0 5px 0 #b4552f">${BLENDER_SVG(34)}</button>
         <button type="button" class="dk-pin dk-cream" data-go="chrome" aria-label="Chrome"><span class="chromelogo" style="width:36px;height:36px"></span></button>
+        <button type="button" class="dk-pin" data-go="lock" aria-label="Private" style="background:#5e1414;box-shadow:0 5px 0 #340808">${RED_FOLDER(36, 29)}</button>
         ${label || S.nb ? `<span class="dk-div"></span><span class="dk-active"><i style="background:${activeColor}"></i>${esc(S.nb ? 'Notebook' : label)}</span>` : ''}
       </div>`;
   }
@@ -260,6 +278,13 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
   root.addEventListener('click', async (e) => {
     const q = (s) => e.target.closest(s);
     let el;
+    if ((el = q('[data-key]'))) {
+      const r = el.getBoundingClientRect();
+      S.keyTaken = true;
+      render();
+      dispatchEvent(new CustomEvent('puzzle:key', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }));
+      return;
+    }
     if (q('button, a, [data-go], [data-cat], [data-art], [data-step], [data-proj], [data-layer], [data-stage], [data-close], [data-nb], [data-nbtab], [data-nbclose]')) sfx.play('mouse_click');
     if (q('[data-nbtab]')) sfx.play('page_flip');
     if (q('[data-nbclose]')) { S.nb = false; return render(); }
@@ -291,6 +316,7 @@ export function createDesktop(screenMesh, { onGo = () => {} } = {}) {
   root.addEventListener('input', (e) => { if (e.target.name === 'email') S.form.email = e.target.value; });
   root.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (e.target.matches('[data-pass]')) { S.passErr++; sfx.play('mouse_click'); return render(); } // không có mật khẩu đúng
     const email = S.form.email.trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) { S.form.error = 'Please enter a valid email.'; return render(); }
     S.form.error = ''; S.form.sending = true; render();

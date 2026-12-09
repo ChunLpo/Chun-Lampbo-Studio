@@ -271,3 +271,33 @@ body.desk-open .dk input { cursor: text !important; }
 .dk-cats { align-items: stretch; }
 .dk-cat strong { min-height: 2.4em; display: flex; align-items: center; line-height: 1.2; }
 .dk-cta { margin-top: auto; }
+
+/* ---- mini game con mèo (nhánh thử nghiệm) ---- */
+/* tờ giấy "3 7 6" kẹp ở góc trên phải sổ thật */
+.nb-clip { position: absolute; right: 70px; top: -18px; z-index: 3; width: 168px; height: 92px; display: flex; align-items: center; justify-content: center; gap: 14px;
+  background: #fbf6ea; border-radius: 3px; transform: rotate(6deg); box-shadow: 0 6px 14px rgba(0,0,0,.28);
+  font: 700 46px Georgia, serif; letter-spacing: 2px; }
+.nb-clip-pin { position: absolute; left: 22px; top: -14px; width: 16px; height: 46px; border: 4px solid #9aa0a8; border-radius: 10px; }
+/* "Private" (thanh ứng dụng): đỏ tối, chữ trắng – trông như mục cấm / nguy hiểm */
+.dk-dock { gap: 18px; padding: 22px 0 24px; }
+.dk-private { color: #7a1a1a; }
+.dk-win[aria-label="Private folder"] .dk-title { background: #2a0505; color: #fff; letter-spacing: .12em; text-transform: uppercase; }
+.dk-win[aria-label="Private folder"] .dk-x { background: #2a0505; }
+.dk-win[aria-label="Private folder"] .dk-x path { stroke: #fff; }
+.dk-win[aria-label="Private folder"] .dk-bar > i { background: #8a2a2a !important; }
+.dk-warn { font-size: 18px; font-weight: 800; letter-spacing: .3em; color: #ff8c7a; border: 2px solid #ff8c7a; padding: 6px 16px; border-radius: 8px; }
+/* màn hình password */
+.dk-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 70px 40px; min-height: 520px; }
+.dk-lock h2 { font-size: 40px; font-weight: 800; color: #fff; }
+.dk-keyicon { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%; background: rgba(0,0,0,.3); cursor: default; }
+.dk-keyicon.gone { background: rgba(0,0,0,.1); }
+.dk-pass { display: flex; gap: 14px; }
+.dk-pass input { width: 260px; height: 64px; border: 0; border-radius: 12px; padding: 0 22px; font: 700 30px Montserrat, sans-serif; letter-spacing: 10px; text-align: center; background: #fbf6ea; color: #2e2a26; }
+.dk-pass.err { animation: dk-shake .4s; }
+.dk-passmsg { min-height: 26px; font-size: 22px; font-weight: 700; color: #ff8c7a; }
+@keyframes dk-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-14px); } 40%, 80% { transform: translateX(14px); } }
+.dk-win[aria-label="Private folder"] .dk-body { background: radial-gradient(ellipse at 50% 35%, #4a0d0d, #240404 75%); color: #fff; }
+.dk-win[aria-label="Private folder"] .dk-btn { background: #c9473c; color: #fff; box-shadow: 0 4px 0 #7a1a1a; }
+.dk-win[aria-label="Private folder"] .dk-pass input { background: #1a0303; color: #fff; box-shadow: inset 0 0 0 2px #7a1a1a; }
+.dk-win[aria-label="Private folder"] .dk-pass input::placeholder { color: #b06a62; }
+.dk-win[aria-label="Private folder"] .dk-keyicon { background: rgba(255,255,255,.06); }

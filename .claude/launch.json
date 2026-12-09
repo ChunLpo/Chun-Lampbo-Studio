@@ -25,6 +25,13 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/serve.ps1", "5181", "."],
       "port": 5181
+    },
+    {
+      "name": "chun-exporter",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["H:\\OneDrive - Alchemist Studio\\Chun_______________\\Personal Branding\\Marketing\\Chun Exporter\\app\\server.js"],
+      "port": 5178,
+      "autoPort": false
     }
   ]
 }

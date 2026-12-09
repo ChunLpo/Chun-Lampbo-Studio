@@ -8,6 +8,8 @@ import { createLensFX } from './lensFX.js';
 import { createInteractions } from './interactions.js';
 import { createAtmosphere } from './atmosphere.js';
 import { createRain } from './rain.js';
+import { createCat } from './cat.js';
+import { createPuzzle } from './puzzle.js';
 import { createContactShadows } from './contactShadows.js';
 import { createEnvProbes } from './envProbe.js';
 import { createLampCone } from './lampCone.js';
@@ -46,7 +48,9 @@ const rain = createRain(room); // mưa ngoài cửa sổ ban đêm
 const mood = createMood(room, renderer, (v, lamp) => { fx.setMood(v); cone.setMood(v, lamp); atmos.setMood(v, lamp); rain.setMood(v); sfx.setMood(v); });
 const env = createEnvProbes(renderer, scene, room, mood); // phản chiếu cho đồ bóng
 const shadows = createContactShadows(room, scene);
-const inter = createInteractions({ room, rig, mood, renderer, scene, shadows, fx });
+const cat = await createCat({ scene, room }); // mèo: ngủ trong ngăn kéo trên cùng -> kéo ra thì nhảy lên ghế
+const puzzle = createPuzzle({ room, camera: rig.camera, cat }); // mini game "bí ẩn con mèo" (nhánh thử nghiệm)
+const inter = createInteractions({ room, rig, mood, renderer, scene, shadows, fx, cat, puzzle });
 const dust = { update(dt) { atmos.update(dt); rain.update(dt); } }; // (dust.js cũ thay bằng atmosphere.js)
 
 // menu
@@ -54,7 +58,7 @@ for (const el of document.querySelectorAll('[data-nav]')) {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     const nav = NAV[el.dataset.nav];
-    if (nav.action === 'home') inter.home();
+    if (nav.action === 'home') (el.classList.contains('back-btn') ? inter.back() : inter.home()); // Back: từ nhóm giấy lùi về cả bảng ghim
     if (nav.action === 'monitor') inter.openMonitor(nav.window);
     if (nav.action === 'books') inter.openBooks();
     if (nav.action === 'pinboard') inter.openPinboard();
@@ -178,7 +182,7 @@ if (new URLSearchParams(location.search).has('tune')) {
 }
 
 // tiện debug trong console
-Object.assign(window, { THREE, scene, room, rig, mood, renderer, fx, inter, shadows, env, cone });
+Object.assign(window, { THREE, scene, room, rig, mood, renderer, fx, inter, shadows, env, cone, cat, puzzle });
 if (new URLSearchParams(location.search).has('dev')) {
   (await import('./devShots.js')).installDevShots({ renderer, rig, fx, mood });
 }
