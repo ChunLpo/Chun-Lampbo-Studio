@@ -96,6 +96,11 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 - **Quyền đăng:** thư mục artwork nào Chun KHÔNG ghi chú NDA = đã được đăng công khai, dùng được (2026-10-27).
   Điêu Thuyền Nhật Nguyệt = splash Garena Liên Quân VN (`F:\CHUN\1. ARTWORK\2025\2025_working\AOV\dieuthuyen`);
   ảnh xuất ở `Marketing\exports\dieuthuyen\`, bài D1/D2/D4/D6 trên Notion "Social Posts" (trang Content) chờ duyệt.
+- **Chun Exporter** (`Marketing\Chun Exporter\app`, cổng 5178; chạy trong pane bằng launch config `chun-exporter`):
+  dự án = `Marketing_Chun\ChunRecorder_SourceExport\<tên>\Sources` (tên file `<Base>_SplashArt_AOVSkins_Sketch01/Color01/Rendering01/Final`),
+  ảnh xuất ở `Marketing_Chun\ChunExporter_PublicExport\<tên>`. Khuôn kiểu trình bày AOV = dự án Hayate (theme blur, Barlow Condensed/Montserrat,
+  ArtStation + LinkedIn, logo AOV + Garena). Bản 1.2 bỏ giai đoạn Thumbnail → đặt tên Sketch. Logo AOV trên thumbnail ArtStation = 50% cỡ cũ (Chun 2026-12-10, sửa trong public/boards.js).
+  AOV đã xuất đủ (2026-12-10): Điêu Thuyền, Hayate (Chun làm), Veres & Quillen, Kahlii × Tachi, Wisp, Erin (Claude làm theo khuôn; ô Brief/Sharing để trống cho Chun viết).
 - Xuất ảnh bằng ffmpeg: ảnh xám + màu lẫn nhau → thêm `format=yuvj444p` (nếu không lưới tile bị reset).
 - **Không cài/lưu gì vào ổ C** (Chun dặn 2026-10-27). File nặng + công cụ ở `G:\ChunStudioOps_media`
   (ffmpeg 7.1 có NVENC ở `tools\ffmpeg`, contact sheet ở `contact_sheets\<dự án>`).
