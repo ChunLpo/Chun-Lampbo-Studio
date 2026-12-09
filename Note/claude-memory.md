@@ -6,6 +6,15 @@ Claude: đọc file này mỗi phiên (CLAUDE.md trỏ tới). Khi học đượ
 
 ---
 
+## VIỆC ĐANG CHỜ (2026-12-09)
+
+- **Máy 1 (máy nhà, ổ H:)**: Chun đã chỉnh nhiều setting web (mưa và các mục khác) ở máy 1 nhưng CHƯA đẩy lên GitHub
+  (máy 2 + GitHub chỉ có web tới ~28/10). Claude ở máy 1: tìm mọi thay đổi web chưa commit/chưa push
+  (thư mục code + mọi worktree + deploy/), commit + push lên GitHub, rồi gộp vào main. Xong thì xoá mục này.
+- Web online: GitHub Pages https://chunlpo.github.io/Chun-Lampbo-Studio/ (repo public, tự đăng `web/` khi push main,
+  `.github/workflows/pages.yml`). Mở trên máy: bấm đúp `Mo_web.bat`.
+- Nhánh mèo + puzzle `claude/frosty-thompson-8f0182` vẫn chưa gộp main – hỏi Chun sau khi lấy được setting máy 1.
+
 ## Cách làm việc với Chun (góp ý của Chun – ưu tiên hơn CLAUDE.md)
 
 - **Nhánh mèo (thử nghiệm)** `claude/frosty-thompson-8f0182`: KHÔNG gộp vào main (web chính thức)
